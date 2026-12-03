@@ -54,7 +54,7 @@ scripts/    validate_raw.py (형식 검사), 이후 정제와 집계 스크립�
 docs/       연구 설계와 명세
 ```
 
-드라이브(`WEBTEXT_DATA_ROOT`) 구조:
+드라이브 폴더: [webtext_data](https://drive.google.com/drive/folders/1KTLd_4RC-vgqHWWt0jpKVK-0XDQ5EEDy) (공유받은 사람만 열림). 구조:
 
 ```
 raw/NNEWS  raw/BLOG  raw/PPOMPPU  raw/CLIEN
