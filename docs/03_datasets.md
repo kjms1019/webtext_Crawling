@@ -1,0 +1,109 @@
+# 최종 데이터셋
+
+원자료 4종, 가공 데이터 3종, 분석용 데이터 3종. 모두 `WEBTEXT_DATA_ROOT`(구글 드라이브) 아래에 둔다.
+
+```
+[수집] 각자            [통합과 정제] 준모        [라벨링] 셋이 같이      [집계] 준모
+raw/ 원자료       ->   processed/docs.csv   ->   docs_labeled.csv   ->   analysis/daily.csv
+events/ 대응 코딩 ->   점수 계산                                         analysis/event_windows.csv
+                                                                         analysis/company_summary.csv
+```
+
+## A. 원자료
+
+### raw/{PLATFORM}/{COMPANY}_{PLATFORM}.csv
+
+공통 칼럼은 [02_crawling_spec.md](02_crawling_spec.md#저장-형식) 참고.
+
+### events/response_events.csv (R1)
+
+발표 1건이 한 행.
+
+| 칼럼 | 설명 |
+|---|---|
+| event_id | `KT-E01` 형식 |
+| company | KT / LOTTECARD / COUPANG |
+| announced_at | KST `YYYY-MM-DD HH:MM` (시각을 모르면 00:00) |
+| d_n | D0로부터 며칠째 |
+| channel | 보도자료 / 홈페이지 공지 / 앱 공지 / 고객 문자 / 기자회견 / 국회 / SNS |
+| speaker | 회사 / 대표 / 그룹 회장 / 기타 |
+| title, url, full_text | 제목, 원문 링크, 본문 전문 |
+| archive_url | 삭제된 공지를 Wayback Machine으로 찾았으면 그 주소 |
+
+같은 날 같은 채널에서 나온 발표는 하나로 묶는다. 같은 내용이 여러 기사에 인용되면 원문 하나만 남긴다.
+
+### events/response_sentences.csv (R1, R2)
+
+문장 하나가 한 행. 코드 정의는 [04_codebook.md](04_codebook.md).
+
+| 칼럼 | 설명 |
+|---|---|
+| event_id, sent_no, sentence | |
+| coder | R1 / R2 / final |
+| attack_accuser, denial, scapegoat | 부인 묶음 (0/1) |
+| excuse, justification | 축소 묶음 (0/1) |
+| compensation, apology | 재건 묶음 (0/1) |
+| reminder, ingratiation, victimage | 보강 묶음 (0/1) |
+| corrective | 재발 방지, 시정 (0/1). 4개 묶음과 별도 |
+| instructing | 행동 요령 안내 (0/1) |
+| comp_type, comp_amount | 보상 종류(현금 / 요금 감면 / 이용권 / 위약금 면제 / 재발급 / 할부 혜택), 금액(원) |
+
+### events/incidents.csv (R1)
+
+기업 1행. incident_id, company, industry, incident_date(실제 침해 시작), detected_date(인지), disclosure_date(최초 공개 = D0), breach_scale, information_type, breach_cause, crisis_type(SCCT 위기 유형), past_incident, penalty(과징금), source_url
+
+### events/external_events.csv (R1)
+
+기업 발표가 아닌 사건. ext_id, date, company(관련 기업, 업계 전체면 ALL), type(정부 조사 결과 / 과징금 / 국회 / 대표 사임 / 소송과 분쟁조정 / 타사 사고), title, url
+
+## B. 가공 데이터
+
+### processed/docs.csv
+
+모든 플랫폼을 합친 정제본. 원자료 칼럼에 다음을 더한다.
+
+| 칼럼 | 설명 |
+|---|---|
+| d_n | 그 기업 D0로부터 며칠째 |
+| co_mention | 다른 대상 기업도 언급하면 그 기업 코드 (없으면 빈칸) |
+| mentions_skt | SKT를 함께 언급하면 1 (RQ3용) |
+| relevant | 관련성 필터 통과 1 |
+| is_ad | 광고, 체험단, 협찬, 판매글 1 |
+| dup_of | 중복이면 원본 doc_id |
+
+### processed/docs_labeled.csv
+
+docs.csv에 라벨을 더한 파일.
+
+| 칼럼 | 값 |
+|---|---|
+| sentiment, sent_score | 부정 / 중립 / 긍정, 점수 |
+| emotion | 분노 / 불안과 공포 / 불신과 냉소 / 기타 (부정 문서만) |
+| issue_blame, issue_comp, issue_fear, issue_churn, issue_lawsuit, issue_apology | 책임 추궁, 보상, 불안과 2차 피해, 이탈, 소송, 사과 평가 (0/1) |
+
+### labels/gold.csv
+
+사람이 붙인 정답 600건. doc_id, split(dev / test), labeler_a 라벨들, labeler_b 라벨들, final 라벨들.
+
+## C. 분석용 데이터
+
+### analysis/daily.csv
+
+기업 x 플랫폼 x 날짜 1행. n_posts, n_comments, mentions, neg_ratio, anger_ratio, fear_ratio, issue_*_ratio, 각각의 7일 이동평균.
+
+### analysis/event_windows.csv
+
+발표 x 플랫폼 1행. **H1 ~ H4는 이 표로 검정한다.**
+
+| 칼럼 | 설명 |
+|---|---|
+| event_id, company, platform, d_n | |
+| deny, diminish, rebuild, bolster, corrective | 발표별 전략 점수 (04_codebook.md 계산식) |
+| pre7_*, post7_*, delta7_* | 전후 7일의 부정 비율, 분노 비율, 공포 비율, 언급량, 쟁점 비율과 차이 |
+| delta3_*, delta14_* | 전후 3일, 14일 기준 차이 (민감도 확인) |
+| n_pre7, n_post7 | 전후 문서 수 |
+| overlap_flag | 전후 7일 안에 외부 사건이나 다른 발표가 있으면 1 |
+
+### analysis/company_summary.csv
+
+기업 1행. 전략 점수 평균, 일관성, 전체 부정 비율, 최고 언급량과 그 날(D+n), 버즈 지속기간(10%, 20%), 재점화 횟수, 1위 쟁점, 이탈 비율, 언급량 반감기, 부정 비율 반감기.

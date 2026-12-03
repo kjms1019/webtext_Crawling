@@ -1,0 +1,59 @@
+{
+  "_note": "모든 수집기와 스크립트가 이 파일 하나를 읽는다. 값을 바꾸면 카톡에 알리고 커밋한다.",
+  "companies": {
+    "KT": {
+      "name_ko": "KT",
+      "d0": "2025-09-09",
+      "d0_status": "candidate",
+      "d0_note": "후보. 9/9 무단 소액결제 보도 확산, 9/11 대표 기자간담회 사과. 상운(R1)이 공식 공지로 확정",
+      "extra_query": "소액결제",
+      "exclude": ["KT위즈", "kt wiz", "KT&G", "케이티앤지"]
+    },
+    "LOTTECARD": {
+      "name_ko": "롯데카드",
+      "d0": "2025-09-01",
+      "d0_status": "candidate",
+      "d0_note": "후보. 9/1 당국 보고와 고객 안내, 9/4 대표 사과, 9/18 297만 명 유출 발표. 상운(R1)이 확정",
+      "extra_query": "카드 재발급",
+      "exclude": ["롯데자이언츠", "롯데 자이언츠"]
+    },
+    "COUPANG": {
+      "name_ko": "쿠팡",
+      "d0": "2025-11-20",
+      "d0_status": "candidate",
+      "d0_note": "후보. 11/18~20 약 4,500계정 노출 신고, 11/29 3,370만 계정으로 확대 발표. 상운(R1)이 확정",
+      "extra_query": "탈퇴",
+      "exclude": ["쿠팡플레이 중계", "쿠팡플레이 스포츠"]
+    }
+  },
+  "window": {
+    "collect_from_day": -21,
+    "collect_to_day": 180,
+    "analyze_from_day": -14,
+    "analyze_to_day": 180,
+    "_why": "D0가 며칠 바뀌어도 다시 수집하지 않도록 수집은 D-21부터 한다. 분석은 D-14부터 자른다."
+  },
+  "query_terms": ["해킹", "유출", "개인정보", "사과", "보상"],
+  "relevance_regex": "유출|해킹|개인정보|유심|보상|사과|소액결제|펨토셀|과징금|탈퇴|해지|번호이동|재발급|위약금|보안|CVC|카드번호",
+  "platforms": {
+    "NNEWS": {"owner": "준모 (C1)", "doc_types": ["comment"]},
+    "BLOG": {"owner": "상운 (C2)", "doc_types": ["post"]},
+    "PPOMPPU": {"owner": "가은 (C3)", "doc_types": ["post", "comment"]},
+    "CLIEN": {"owner": "가은 (C3)", "doc_types": ["post", "comment"]}
+  },
+  "quota": {
+    "NNEWS": {
+      "articles_per_day_early": 10,
+      "early_until_day": 30,
+      "articles_per_day_late": 3,
+      "max_comments_per_article": 1000,
+      "comment_sort": "최신순"
+    },
+    "BLOG": {"max_posts_per_day": 100, "sort": "관련도"},
+    "PPOMPPU": {"rule": "검색 결과 중 기간 안의 글 전부와 그 댓글"},
+    "CLIEN": {"rule": "검색 결과 중 기간 안의 글 전부와 그 댓글"}
+  },
+  "politeness": {"min_delay_sec": 1.0, "max_delay_sec": 2.0},
+  "encoding": "utf-8-sig",
+  "timezone": "Asia/Seoul"
+}

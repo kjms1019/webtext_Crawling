@@ -1,0 +1,24 @@
+# 데이터는 절대 올리지 않는다 (공개 저장소). 데이터는 WEBTEXT_DATA_ROOT(구글 드라이브)에만 둔다.
+data/
+*.csv
+*.xlsx
+*.xls
+*.pkl
+*.parquet
+*.json.gz
+progress/
+!config/*.json
+
+# 비밀값
+.env
+.env.*
+!.env.example
+
+# 환경
+.venv/
+__pycache__/
+*.pyc
+.chrome*/
+chromedriver*
+.DS_Store
+.ipynb_checkpoints/
