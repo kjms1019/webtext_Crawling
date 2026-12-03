@@ -67,7 +67,21 @@ events/ 대응 코딩 ->   점수 계산                                        
 | d_n | 그 기업 D0로부터 며칠째 |
 | co_mention | 다른 대상 기업도 언급하면 그 기업 코드 (없으면 빈칸) |
 | mentions_skt | SKT를 함께 언급하면 1 (RQ3용) |
-| relevant | 관련성 필터 통과 1 |
+| relevant | 관련성 필터 통과 1 (아래 topic_flags 기준) |
+| topic_flag | topic_flags.csv의 표시 (빈칸, 사고전_무관, 다른기업, 확인필요) |
+
+### processed/topic_flags.csv
+
+`scripts/flag_topic.py`가 만든다. 글(뉴스는 기사) 하나가 한 행이다. 기준은 `config/study.json`의 `topic_filter`.
+
+| 표시 | 뜻 | docs.csv에서 |
+|---|---|---|
+| 빈칸 | 주제에 맞음 | relevant=1 |
+| 사고전_무관 | D0 전에 나온 글인데 제목에 사고 핵심어가 없음 (예: 쿠팡 노조 탈퇴, 새벽배송) | relevant=0 |
+| 다른기업 | 제목에 이 기업 이름은 없고 다른 기업 이름이 있음 (예: KT 파일에 걸린 쿠팡 유출 기사) | relevant=0, co_mention에 그 기업 |
+| 확인필요 | 제목에 핵심어도, "기업명 + 사과, 보상, 탈퇴 등"도 없음 | 사람이 manual_keep에 1 또는 0을 적는다. 비어 있으면 relevant=0 |
+
+수집 단계의 관련어 필터가 "사과", "보상", "탈퇴"처럼 넓은 말을 포함해서 이 단계가 필요하다. 원자료는 지우지 않는다.
 | is_ad | 광고, 체험단, 협찬, 판매글 1 |
 | dup_of | 중복이면 원본 doc_id |
 
