@@ -7,6 +7,7 @@
 사용 예:
     python crawlers/bobae.py --company COUPANG --start 2025-11-29 --end 2025-12-06
     python crawlers/bobae.py --company COUPANG --pilot        # D0 ~ D+7
+본문에 글자가 없고 이미지나 영상만 있는 글은 text를 "[이미지]", "[동영상]"으로 남긴다.
 진행 상황은 WEBTEXT_DATA_ROOT/progress/ 에 저장되므로 끊겨도 같은 명령으로 이어서 돈다 (검색은 끊긴 쪽부터).
 접속 실패가 연속으로 나면 중단한다. 검색 쪽이 계속 비면 그 검색어는 "미완료"로 남기고 종료 코드 1로 끝난다.
 """
@@ -59,9 +60,12 @@ const comments = [...document.querySelectorAll('ul#cmt_reply > li')].map(li => {
     likes: (votes.match(/추천\s*([\d,]+)/) || [])[1] || '', dislikes: (votes.match(/반대\s*([\d,]+)/) || [])[1] || '',
   };
 }).filter(Boolean);
+// 글자 없이 이미지나 영상만 올린 글은 본문이 비므로 표시를 남긴다.
+const box = document.querySelector('.bodyCont');
+const media = !box ? '' : box.querySelector('video, iframe, embed, object') ? '[동영상]' : box.querySelector('img') ? '[이미지]' : '';
 return {
   title: title ? title.getAttribute('title') || '' : '', head: t('.writerProfile .countGroup'),
-  body: t('.bodyCont'), nick: nick ? nick.textContent.trim() : '',
+  body: t('.bodyCont') || media, nick: nick ? nick.textContent.trim() : '',
   total: t('.commentlistbox .comm2').replace(/[^\d]/g, ''), comments: comments,
 };
 """
@@ -189,13 +193,25 @@ def search(browser: Browser, company: str, query: str, lo: date, hi: date, prog:
     return False
 
 
+def mentions(text: str, company: str) -> bool:
+    """글에 기업명이나 별칭이 있는지 대소문자 없이 본다. 영문 이름은 SKT, KTX처럼 다른 낱말의 일부면 세지 않는다."""
+    c = CONFIG["companies"][company]
+    for name in [c["name_ko"], *c.get("aliases", [])]:
+        pattern = re.escape(name)
+        if name.isascii():
+            pattern = f"(?<![A-Za-z]){pattern}(?![A-Za-z])"
+        if re.search(pattern, text, re.IGNORECASE):
+            return True
+    return False
+
+
 def relevant(title: str, body: str, company: str) -> bool:
     """기업명과 사고 관련어가 있고 제외어가 없으면 통과."""
     c = CONFIG["companies"][company]
     text = f"{title} {body}"
     if any(x in title for x in c["exclude"]):
         return False
-    return c["name_ko"] in text and bool(RELEVANT.search(text))
+    return mentions(text, company) and bool(RELEVANT.search(text))
 
 
 # 댓글은 100개 단위로 쪽이 나뉘고 처음에는 마지막 쪽이 보인다. 현재 쪽 번호(없으면 1)를 읽는다.
