@@ -49,7 +49,8 @@
     "NNEWS": {"owner": "준모 (C1)", "doc_types": ["comment"]},
     "BLOG": {"owner": "상운 (C2)", "doc_types": ["post"]},
     "PPOMPPU": {"owner": "가은 (C3)", "doc_types": ["post", "comment"]},
-    "CLIEN": {"owner": "가은 (C3)", "doc_types": ["post", "comment"]}
+    "CLIEN": {"owner": "가은 (C3)", "doc_types": ["post", "comment"]},
+    "BOBAE": {"owner": "가은 (C3)", "doc_types": ["post", "comment", "reply"]}
   },
   "quota": {
     "NNEWS": {
@@ -61,7 +62,8 @@
     },
     "BLOG": {"max_posts_per_day": 100, "sort": "관련도"},
     "PPOMPPU": {"rule": "검색 결과 중 기간 안의 글 전부와 그 댓글"},
-    "CLIEN": {"rule": "검색 결과 중 기간 안의 글 전부와 그 댓글"}
+    "CLIEN": {"rule": "검색 결과 중 기간 안의 글 전부와 그 댓글"},
+    "BOBAE": {"rule": "커뮤니티 통합검색에서 검색어마다 최신순, 기간 안의 관련 글 전부와 그 댓글", "max_consecutive_failures": 3}
   },
   "politeness": {"min_delay_sec": 1.0, "max_delay_sec": 2.0},
   "encoding": "utf-8-sig",
