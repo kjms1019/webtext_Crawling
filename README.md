@@ -24,7 +24,7 @@
 |---|---|---|
 | C1 | 준모 | 네이버 뉴스 댓글 수집, 공통 설정, 형식 검사, 통합과 정제 |
 | C2 + R1 | 상운 | 네이버 블로그 수집, 기업 대응 발표 수집과 1차 코딩, D0 확정 |
-| C3 + R2 | 가은 | 뽐뿌와 클리앙 수집, 코드북 확정과 2차 코딩 |
+| C3 + R2 | 가은 | 보배드림과 유튜브 수집 (뽐뿌, 클리앙 대체), 코드북 확정과 2차 코딩 |
 
 ## 시작하기
 
@@ -50,14 +50,14 @@ set -a; source .env; set +a
 config/     study.json (기업, D0, 기간, 검색어, 수집량)
 common/     schema.py (공통 칼럼, 닉네임 해시, 작성 시각 변환, 저장)
 crawlers/   플랫폼별 수집기 (nnews.py, blog.py, ppomppu.py, clien.py)
-scripts/    validate_raw.py (형식 검사), 이후 정제와 집계 스크립트
+scripts/    validate_raw.py (형식 검사), flag_topic.py (주제 표시), 이후 정제와 집계 스크립트
 docs/       연구 설계와 명세
 ```
 
 드라이브 폴더: [webtext_data](https://drive.google.com/drive/folders/1KTLd_4RC-vgqHWWt0jpKVK-0XDQ5EEDy) (공유받은 사람만 열림). 구조:
 
 ```
-raw/NNEWS  raw/BLOG  raw/PPOMPPU  raw/CLIEN
+raw/NNEWS  raw/BLOG  raw/BOBAE  raw/YOUTUBE
 events/    response_events.csv, response_sentences.csv, incidents.csv, external_events.csv
 processed/ docs.csv, docs_labeled.csv
 labels/    gold.csv

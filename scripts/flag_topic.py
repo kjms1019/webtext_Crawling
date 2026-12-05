@@ -48,13 +48,15 @@ def units(df: pd.DataFrame) -> pd.DataFrame:
 def flag(row: pd.Series) -> str:
     """글 하나의 주제 표시를 정한다."""
     t, c = str(row["unit_title"]), row["company"]
-    name = CONFIG["companies"][c]["name_ko"]
+    co = CONFIG["companies"][c]
+    names = [co["name_ko"], *co.get("aliases", [])]
+    has_name = any(n.lower() in t.lower() for n in names)  # 유튜브 제목의 "kt"도 잡는다
     core = bool(CORE.search(t))
     if not core and row["unit_date"] and row["unit_date"] < d0(c).isoformat():
         return "사고전_무관"
-    if name not in t and re.search(TF["other_companies"][c], t):
+    if not has_name and re.search(TF["other_companies"][c], t):
         return "다른기업"
-    if not core and not (name in t and RESP.search(t)):
+    if not core and not (has_name and RESP.search(t)):
         return "확인필요"
     return ""
 
