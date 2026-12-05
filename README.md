@@ -16,6 +16,8 @@
 | [docs/03_datasets.md](docs/03_datasets.md) | 최종 데이터셋 10개 파일의 구성과 칼럼 |
 | [docs/04_codebook.md](docs/04_codebook.md) | 대응 발표 문장 코딩 기준과 점수 계산 |
 | [docs/05_role_prompts.md](docs/05_role_prompts.md) | 역할별로 각자 Claude에 붙여 넣을 지시문 |
+| [docs/08_C1_nnews.md](docs/08_C1_nnews.md) | C1 뉴스 댓글 수집 결과와 주의점 |
+| [docs/09_topic_filter.md](docs/09_topic_filter.md) | **플랫폼 정합성과 공통 주제 필터** (정제 기준, 검증 결과) |
 | [config/study.json](config/study.json) | 기업, D0, 기간, 검색어, 수집량. **모든 코드가 이 파일만 읽는다** |
 
 ## 역할
