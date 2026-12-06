@@ -2,9 +2,10 @@
 
 - 입력: DATA/labels/done/라벨링_{이름}.xlsx (드라이브 labels/done/에 올린 파일), DATA/labels/label_key.csv
 - 일치도: 공통 60건으로 칸마다 명목 척도 α를 낸다. 감정은 그 사람이 부정이라고 한 문항만 쓴다.
-  준모 몫은 AI(Claude)가 라벨링했으므로 사람끼리(상운, 가은) α를 주 결과로, AI를 넣은 α를 참고로 함께 낸다.
+  세 사람 몫 모두 AI가 라벨링했다. 같은 시스템(LABELER)의 라벨은 공통 문항에서 한 표로 묶고,
+  서로 다른 시스템 사이의 α(예: Claude 대 가은 AI)를 낸다.
 - gold.csv: 혼자 한 문항은 그 사람 값, 공통 문항은 다수결(3명 중 2명). 셋이 다 다르면 final을 비우고 disagreements.csv에 남긴다.
-  disagreements.csv에서 준모가 final 값을 정해 적으면 다음 실행 때 반영된다.
+  시스템이 둘뿐이라 둘이 다르면 final이 빈칸이 된다. disagreements.csv에서 준모가 final 값을 정해 적으면 다음 실행 때 반영된다.
 
     python scripts/label_agreement.py
 """
@@ -19,7 +20,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common.schema import CONFIG, DATA  # noqa: E402
-from scripts.make_label_sets import AI_CODERS, CODERS, LABEL_COLS  # noqa: E402
+from scripts.make_label_sets import CODERS, LABEL_COLS, LABELER  # noqa: E402
 
 LAB = DATA / "labels"
 FIELDS = [c for c, allowed in LABEL_COLS if allowed]
@@ -89,42 +90,41 @@ def main() -> None:
     shared = long[long["item_id"].isin(key.loc[key["assign"] == "공통", "item_id"])]
 
     print("\n공통 문항 일치도 (Krippendorff α, 0.80 이상 확정, 0.67 이상 잠정 수용)")
-    print(f"  {'칸':<10} {'사람끼리':>8} {'AI 포함':>8}  문항")
-    human = shared[~shared["coder"].isin(AI_CODERS)]
+    systems = shared.assign(system=shared["coder"].map(LABELER)).drop_duplicates(["item_id", "system"])
+    print(f"  라벨러 시스템: {', '.join(sorted(systems['system'].unique()))}")
     for c in FIELDS:
-        cells = []
-        for part in (human, shared):
-            units = part.groupby("item_id")[c].apply(lambda s: [v for v in s if v != ""]).tolist()
-            a = alpha_nominal(units)
-            cells.append("-" if a is None else f"{a:.2f}")
-        n = sum(len([v for v in g if v != ""]) >= 2 for _, g in human.groupby("item_id")[c])
-        print(f"  {c:<10} {cells[0]:>8} {cells[1]:>8}  {n}")
+        units = systems.groupby("item_id")[c].apply(lambda s: [v for v in s if v != ""]).tolist()
+        a = alpha_nominal(units)
+        n = sum(len(u) >= 2 for u in units)
+        print(f"  {c:<10} α = {'-' if a is None else f'{a:.2f}'}  (문항 {n})")
 
     rows, disagree = [], []
     old = LAB / "disagreements.csv"
     fixed = (pd.read_csv(old, dtype=str, keep_default_na=False, encoding=CONFIG["encoding"])
-             .set_index(["item_id", "field"])["final"] if old.exists() else pd.Series(dtype=str))
+             .set_index(["item_id", "field"])["final"] if old.exists() and old.stat().st_size > 10 else pd.Series(dtype=str))
+    long = long.assign(system=long["coder"].map(LABELER))
     for item, g in long.groupby("item_id"):
-        coders = set(g["coder"])
-        row = {"item_id": item, "source": "AI" if coders <= AI_CODERS else "사람" if len(coders) == 1 else "다수결"}
+        votes = g.drop_duplicates("system")  # 같은 시스템은 한 표
+        row = {"item_id": item, "source": votes["system"].iloc[0] if len(votes) == 1 else "다수결"}
         for coder, r in g.set_index("coder").iterrows():
             for c in FIELDS:
                 row[f"{c}_{coder}"] = r[c]
         for c in FIELDS:
-            vals = g[c].tolist()
+            vals = votes[c].tolist()
             final = majority(vals)
-            if len(g) > 1 and len(set(vals)) > 1:
+            if len(votes) > 1 and len(set(vals)) > 1:
                 manual = fixed.get((item, c), "")
                 final = manual or final
-                disagree.append({"item_id": item, "field": c, **dict(zip(g["coder"], vals)), "final": final})
+                disagree.append({"item_id": item, "field": c, **dict(zip(votes["system"], vals)), "final": final})
             row[c] = final
         rows.append(row)
     gold = key.merge(pd.DataFrame(rows), on="item_id", how="left")
     gold.to_csv(LAB / "gold.csv", index=False, encoding=CONFIG["encoding"])
-    pd.DataFrame(disagree).to_csv(old, index=False, encoding=CONFIG["encoding"])
+    pd.DataFrame(disagree, columns=["item_id", "field", *sorted(set(LABELER.values())), "final"]).to_csv(
+        old, index=False, encoding=CONFIG["encoding"])
     open_items = sum(d["final"] == "" for d in disagree)
     print(f"\n저장: {LAB / 'gold.csv'} ({gold['관련'].fillna('').ne('').sum()} / {len(gold)}건 라벨 있음), "
-          f"{old} (불일치 {len(disagree)}칸, 그중 셋이 다 달라 정해야 할 칸 {open_items})")
+          f"{old} (불일치 {len(disagree)}칸, 그중 다수결이 안 돼 준모가 정해야 할 칸 {open_items})")
 
 
 if __name__ == "__main__":
