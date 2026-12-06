@@ -1,7 +1,8 @@
 """세 사람의 라벨링 엑셀을 모아 일치도(Krippendorff α)를 내고 labels/gold.csv를 만든다. 규칙은 docs/11_labeling_guide.md.
 
 - 입력: DATA/labels/done/라벨링_{이름}.xlsx (드라이브 labels/done/에 올린 파일), DATA/labels/label_key.csv
-- 일치도: 세 사람 모두 한 공통 60건으로 칸마다 명목 척도 α를 낸다. 감정은 그 사람이 부정이라고 한 문항만 쓴다.
+- 일치도: 공통 60건으로 칸마다 명목 척도 α를 낸다. 감정은 그 사람이 부정이라고 한 문항만 쓴다.
+  준모 몫은 AI(Claude)가 라벨링했으므로 사람끼리(상운, 가은) α를 주 결과로, AI를 넣은 α를 참고로 함께 낸다.
 - gold.csv: 혼자 한 문항은 그 사람 값, 공통 문항은 다수결(3명 중 2명). 셋이 다 다르면 final을 비우고 disagreements.csv에 남긴다.
   disagreements.csv에서 준모가 final 값을 정해 적으면 다음 실행 때 반영된다.
 
@@ -18,7 +19,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common.schema import CONFIG, DATA  # noqa: E402
-from scripts.make_label_sets import CODERS, LABEL_COLS  # noqa: E402
+from scripts.make_label_sets import AI_CODERS, CODERS, LABEL_COLS  # noqa: E402
 
 LAB = DATA / "labels"
 FIELDS = [c for c, allowed in LABEL_COLS if allowed]
@@ -88,18 +89,24 @@ def main() -> None:
     shared = long[long["item_id"].isin(key.loc[key["assign"] == "공통", "item_id"])]
 
     print("\n공통 문항 일치도 (Krippendorff α, 0.80 이상 확정, 0.67 이상 잠정 수용)")
+    print(f"  {'칸':<10} {'사람끼리':>8} {'AI 포함':>8}  문항")
+    human = shared[~shared["coder"].isin(AI_CODERS)]
     for c in FIELDS:
-        units = shared.groupby("item_id")[c].apply(lambda s: [v for v in s if v != ""]).tolist()
-        a = alpha_nominal(units)
-        n = sum(len(u) >= 2 for u in units)
-        print(f"  {c:<10} α = {'-' if a is None else f'{a:.2f}'}  (문항 {n})")
+        cells = []
+        for part in (human, shared):
+            units = part.groupby("item_id")[c].apply(lambda s: [v for v in s if v != ""]).tolist()
+            a = alpha_nominal(units)
+            cells.append("-" if a is None else f"{a:.2f}")
+        n = sum(len([v for v in g if v != ""]) >= 2 for _, g in human.groupby("item_id")[c])
+        print(f"  {c:<10} {cells[0]:>8} {cells[1]:>8}  {n}")
 
     rows, disagree = [], []
     old = LAB / "disagreements.csv"
     fixed = (pd.read_csv(old, dtype=str, keep_default_na=False, encoding=CONFIG["encoding"])
              .set_index(["item_id", "field"])["final"] if old.exists() else pd.Series(dtype=str))
     for item, g in long.groupby("item_id"):
-        row = {"item_id": item}
+        coders = set(g["coder"])
+        row = {"item_id": item, "source": "AI" if coders <= AI_CODERS else "사람" if len(coders) == 1 else "다수결"}
         for coder, r in g.set_index("coder").iterrows():
             for c in FIELDS:
                 row[f"{c}_{coder}"] = r[c]

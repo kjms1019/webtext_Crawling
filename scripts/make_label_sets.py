@@ -4,6 +4,7 @@
 - 칸마다 5건(모두 60건)은 세 사람 모두 라벨링하는 공통 문항이다 (일치도 계산용).
   나머지 45건은 15건씩 나눈다. 한 사람이 240건(공통 60 + 혼자 180)을 한다.
 - 600건 중 204건(칸마다 17건)을 최종 평가용(test)으로, 나머지를 분류기 선택용(dev)으로 정해 둔다.
+  test는 사람(상운, 가은)이 혼자 라벨링한 문항에서만 뽑는다. 준모 몫은 AI가 라벨링했기 때문이다.
   라벨링하는 사람에게는 알리지 않는다.
 - 결과: DATA/labels/label_key.csv (문항과 원자료 연결, 배정, split), DATA/labels/라벨링_{이름}.xlsx
 
@@ -29,6 +30,7 @@ PER_CELL = 50
 SHARED_PER_CELL = 5
 TEST_TOTAL = 200
 CODERS = ["준모", "상운", "가은"]
+AI_CODERS = {"준모"}  # 준모 몫은 AI(Claude)가 라벨링했다. 최종 평가(test)에는 쓰지 않는다
 OUT = DATA / "labels"
 MAX_TEXT = 1500  # 블로그 글은 앞부분만 보여 준다
 CO_KO = {"COUPANG": "쿠팡", "KT": "KT", "LOTTECARD": "롯데카드"}
@@ -62,8 +64,10 @@ def sample_items(docs: pd.DataFrame) -> pd.DataFrame:
         s["assign"] = ["공통"] * SHARED_PER_CELL + [CODERS[i % 3] for i in range(PER_CELL - SHARED_PER_CELL)]
         parts.append(s)
     items = pd.concat(parts, ignore_index=True)
-    test = items.groupby(["platform", "company"], group_keys=False).sample(frac=TEST_TOTAL / len(items),
-                                                                           random_state=SEED)
+    # 최종 평가용은 사람이 혼자 라벨링한 문항에서만 뽑는다 (AI 분류기를 AI 라벨로 평가하는 순환을 막는다)
+    human = items[~items["assign"].isin(AI_CODERS | {"공통"})]
+    per_cell = round(TEST_TOTAL / items.groupby(["platform", "company"]).ngroups)
+    test = human.groupby(["platform", "company"], group_keys=False).sample(per_cell, random_state=SEED)
     items["split"] = "dev"
     items.loc[test.index, "split"] = "test"
     items = items.sample(frac=1, random_state=SEED).reset_index(drop=True)  # 플랫폼, 기업 순서가 드러나지 않게 섞는다
