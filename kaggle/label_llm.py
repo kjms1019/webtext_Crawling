@@ -125,7 +125,7 @@ def parse(out: str) -> dict:
 
 def find_input(name: str) -> str:
     """/kaggle/input/* 또는 현재 폴더에서 입력 파일을 찾는다."""
-    hits = glob.glob(f"/kaggle/input/*/{name}") + glob.glob(f"/kaggle/input/*/*/{name}") + glob.glob(name)
+    hits = glob.glob(name) + glob.glob(f"/kaggle/input/**/{name}", recursive=True)
     if not hits:
         raise FileNotFoundError(name)
     return hits[0]
