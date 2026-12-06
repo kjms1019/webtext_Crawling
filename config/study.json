@@ -78,7 +78,7 @@
       "windows": [[-21, -1, 21], [0, 7, 1], [8, 30, 3], [31, 90, 7], [91, 180, 30]],
       "pilot_days": [0, 7],
       "max_pages": 3,
-      "full_companies": ["COUPANG"],
+      "full_companies": ["COUPANG", "KT", "LOTTECARD"],
       "max_results": 50,
       "search_calls_per_day_stop": 95,
       "max_top_comments_per_video": 5000,
