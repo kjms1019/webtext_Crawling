@@ -39,23 +39,27 @@ EMO = {"anger": "분노", "fear": "불안과 공포", "cynic": "불신과 냉소
 ISSUE = {"blame": "책임 추궁", "comp": "보상", "fear": "불안과 2차 피해", "churn": "이탈",
          "suit": "소송", "apology": "사과 평가", "external": "외부 비난"}
 
+PROMPT_V = "v2"  # v1: 감성을 한 번에 물음. v2: 어조(t)와 대상(g)을 따로 묻고 감성은 규칙으로 계산 (dev 오류 분석, 2026-12-06)
 SYSTEM = """너는 한국 기업 개인정보 유출 사고(KT 무단 소액결제와 해킹, 롯데카드 해킹, 쿠팡 개인정보 유출)에 대한 온라인 글을 분류한다.
-글 하나를 읽고 아래 규칙대로 JSON 한 줄만 출력한다. 설명은 쓰지 않는다.
+글 하나를 읽고 JSON 한 줄만 출력한다. 설명은 쓰지 않는다.
 
-[r] 관련 여부. 이번 사고, 그 기업의 대응(사과, 보상, 탈퇴, 소송, 수사, 청문회, 과징금 등), 그로 인한 피해와 논란을 말하면 1.
-사고와 무관한 정치 공방이나 밈("쎄쎄"), 뜻을 알 수 없는 짧은 반응("ㅋㅋ"), 사고가 한 줄 지나가는 다른 주제 글, 다른 기업 사고만 말하면 0.
-r이 0이면 {"r":0}만 출력한다.
+[r] 관련 여부. 1이 기본이다. 사고, 기업 대응(사과, 보상, 탈퇴, 소송, 수사, 청문회, 과징금), 피해, 범인, 중국, 정부 대응,
+기사에 대한 반응이면 짧아도 1. 범인이나 중국을 욕하는 글도 사고 이야기이므로 1.
+0은 이것뿐이다: 사고와 상관없는 정치 구호나 밈만 있음("쎄쎄", 정치인 욕만), 뜻을 알 수 없음("ㅋㅋ", "네"),
+사고가 한 줄 지나가는 전혀 다른 주제의 글, 다른 회사 사고만 말함. r이 0이면 {"r":0}만 출력한다.
 
-[s] 감성. 대상은 "이 기업과 이번 사고"다.
-neg: 기업 비판, 욕, 비꼼, 불신, 사고로 인한 걱정과 피해 호소, 탈퇴나 해지를 했거나 하겠다.
-neu: 사실 전달, 정보 정리, 단순 질문, 기업이 아니라 범인, 중국, 정부, 언론만 비난, 찬반이 비슷함.
-pos: 기업 옹호, 칭찬, 대응을 좋게 평가, 사태를 별일 아니라고 봄, 기업 비판을 반박.
-비꼼은 속뜻으로 판단한다 ("보상 5천원 감동이네 ㅋㅋ"는 neg).
+[t] 글 전체의 어조. neg(화, 비난, 욕, 비꼼, 걱정, 피해 호소, 탈퇴), neu(사실 전달, 정보, 질문, 담담함), pos(칭찬, 만족, 안심).
 
-[e] 감정. s가 neg일 때만, 가장 강한 하나. s가 neg가 아니면 "none".
+[g] 그 어조가 누구를 향하나.
+co: 이 기업, 경영진, 기업의 대응과 서비스, 또는 사고로 인한 내 걱정과 피해 (기업을 욕하거나 떠나거나 사고 때문에 불안함).
+ext: 기업 밖만 향함. 범인, 중국, 외국인, 정부, 경찰, 국회, 언론, 정치인, 다른 이용자.
+def: 기업을 감싸거나, 기업을 비판하는 사람들과 언론, 정부를 반박함 ("쿠팡만 잡도리", "다들 호들갑", "피해 없다는데").
+none: 정보 전달처럼 향하는 대상이 없음.
+
+[e] 감정. t가 neg이고 g가 co일 때만, 가장 강한 하나. 아니면 "none".
 anger: 화, 욕, 처벌과 책임 요구, 망해라. fear: 내 정보와 돈 걱정, 피해 경험, 확인 방법을 묻는 걱정.
-cynic: 비꼼, 체념, "어차피", "또", 기업 말을 못 믿음. other: 실망, 슬픔, 감정 표현 없는 탈퇴 등.
-욕이나 요구가 있으면 anger, 한숨과 비꼼이면 cynic. 동률이면 anger > fear > cynic.
+cynic: 비꼼, 체념, "어차피", "또", 기업 말을 못 믿음. other: 실망, 한숨, 감정 표현 없는 탈퇴.
+욕이나 요구가 있으면 anger, 한숨과 비꼼이면 cynic.
 
 [i] 쟁점. 글에서 실제로 말한 것만, 여러 개 가능, 없으면 [].
 blame: 기업과 경영진의 책임, 관리 부실, 늑장 대응, 은폐 지적, 처벌, 과징금, 사퇴 요구.
@@ -64,19 +68,25 @@ fear: 유출 여부 걱정, 스미싱, 스팸, 무단 결제, 명의도용, 확�
 churn: 탈퇴, 해지, 번호이동, 불매, 다른 서비스로 옮김 (안 떠난다는 말도 포함).
 suit: 집단소송, 손해배상 청구, 분쟁조정.
 apology: 기업 사과를 언급하고 평가.
-external: 기업 밖의 대상(범인, 중국, 정부, 국회, 언론, 정치인)을 이번 사고와 연결해 비난.
+external: 기업 밖의 대상(범인, 중국, 정부, 국회, 언론, 정치인)을 이번 사고와 연결해 비난. g가 ext면 대개 해당.
 
-출력 예: {"r":1,"s":"neg","e":"cynic","i":["comp"]}"""
+출력 형식: {"r":1,"t":"neg","g":"co","e":"cynic","i":["comp"]}"""
 
 SHOTS = [
     ("쿠팡", "뉴스 댓글", "댓글", "쿠팡 보상안 발표", "", "쿠폰 5만원이 보상이냐 ㅋㅋ 탈퇴한다",
-     '{"r":1,"s":"neg","e":"cynic","i":["comp","churn"]}'),
-    ("KT", "유튜브", "댓글", "KT 해킹 용의자 검거", "", "범인 잡아서 강하게 처벌해라",
-     '{"r":1,"s":"neu","e":"none","i":["external"]}'),
+     '{"r":1,"t":"neg","g":"co","e":"cynic","i":["comp","churn"]}'),
+    ("KT", "유튜브", "댓글", "KT 해킹 용의자 검거", "", "중국놈들 무비자 없애라 범인 사형시켜라",
+     '{"r":1,"t":"neg","g":"ext","e":"none","i":["external"]}'),
+    ("쿠팡", "유튜브", "댓글", "쿠팡 청문회", "", "SKT 때는 조용하더니 왜 쿠팡만 잡도리하냐",
+     '{"r":1,"t":"neg","g":"def","e":"none","i":["external"]}'),
     ("롯데카드", "블로그 글", "글", "롯데카드 유출 조회 방법", "", "롯데카드 앱에서 유출 여부를 확인하는 방법을 정리했습니다. 재발급은 고객센터에서 신청하세요.",
-     '{"r":1,"s":"neu","e":"none","i":["fear"]}'),
+     '{"r":1,"t":"neu","g":"none","e":"none","i":["fear"]}'),
+    ("롯데카드", "커뮤니티(보배드림)", "댓글", "롯데카드 297만명 유출", "", "저도 털렸다는데 카드 재발급해야 하나 무섭네요",
+     '{"r":1,"t":"neg","g":"co","e":"fear","i":["fear"]}'),
+    ("KT", "뉴스 댓글", "댓글", "KT 소액결제 피해 확산", "", "KT는 도대체 뭐하는 회사냐 대표 물러나라",
+     '{"r":1,"t":"neg","g":"co","e":"anger","i":["blame"]}'),
     ("쿠팡", "커뮤니티(보배드림)", "댓글", "쿠팡 불매", "", "다들 호들갑이다 난 계속 쓴다",
-     '{"r":1,"s":"pos","e":"none","i":["churn"]}'),
+     '{"r":1,"t":"neu","g":"def","e":"none","i":["churn"]}'),
     ("KT", "뉴스 댓글", "댓글", "KT 소액결제 피해", "", "ㅋㅋㅋㅋ",
      '{"r":0}'),
 ]
@@ -105,7 +115,11 @@ def messages(row: pd.Series) -> list[dict]:
 
 
 def parse(out: str) -> dict:
-    """모델 출력에서 JSON을 꺼내 한국어 라벨로 바꾼다. 실패하면 ok=0."""
+    """모델 출력에서 JSON을 꺼내 한국어 라벨로 바꾼다. 실패하면 ok=0.
+
+    감성은 어조(t)와 대상(g)으로 정한다: 기업 옹호(def)는 긍정, 기업을 향한 부정은 부정,
+    기업 밖만 향한 부정은 중립(외부 비난 1), 기업을 향한 긍정은 긍정, 나머지는 중립.
+    """
     m = re.search(r"\{.*?\}", out, re.S)
     try:
         d = json.loads(m.group(0)) if m else None
@@ -115,11 +129,23 @@ def parse(out: str) -> dict:
         return {"ok": 0, "raw": out[:200]}
     if int(d["r"]) == 0:
         return {"ok": 1, "관련": "관련 없음", "감성": "", "감정": "", **{v: "" for v in ISSUE.values()}}
-    s = SENT.get(d.get("s"), "")
-    e = EMO.get(d.get("e"), "") if s == "부정" else ""
+    t, g = d.get("t"), d.get("g")
+    if t not in ("neg", "neu", "pos"):
+        return {"ok": 0, "raw": out[:200]}
     issues = d.get("i") or []
-    issues = issues if isinstance(issues, list) else []
-    res = {"ok": int(bool(s)), "관련": "관련", "감성": s, "감정": e}
+    issues = list(issues) if isinstance(issues, list) else []
+    if g == "def":
+        s = "긍정"
+    elif t == "neg" and g == "co":
+        s = "부정"
+    elif t == "pos" and g in ("co", "none"):
+        s = "긍정"
+    else:
+        s = "중립"
+    if t == "neg" and g == "ext" and "external" not in issues:
+        issues.append("external")
+    e = EMO.get(d.get("e"), "기타") if s == "부정" else ""
+    res = {"ok": 1, "관련": "관련", "감성": s, "감정": e, "어조": t, "대상": g or ""}
     res.update({v: "1" if k in issues else "0" for k, v in ISSUE.items()})
     return res
 
@@ -153,12 +179,12 @@ class Engine:
                        gpu_memory_utilization=0.90, enable_prefix_caching=True, trust_remote_code=True,
                        max_num_seqs=128)
         self.tok = self.llm.get_tokenizer()
-        self.params = SamplingParams(temperature=0.0, max_tokens=48, stop=["}"], include_stop_str_in_output=True)
+        self.params = SamplingParams(temperature=0.0, max_tokens=64, stop=["}"], include_stop_str_in_output=True)
 
     def run(self, convs: list[list[dict]]) -> list[str]:
         """대화 묶음을 생성한다."""
         if self.mock:
-            return ['{"r":1,"s":"neg","e":"anger","i":["blame"]}'] * len(convs)
+            return ['{"r":1,"t":"neg","g":"co","e":"anger","i":["blame"]}'] * len(convs)
         prompts = [self.tok.apply_chat_template(c, tokenize=False, add_generation_prompt=True) for c in convs]
         outs = self.llm.generate(prompts, self.params, use_tqdm=False)
         return [o.outputs[0].text for o in outs]
@@ -173,6 +199,7 @@ def evaluate(pred: pd.DataFrame, gold: pd.DataFrame) -> pd.DataFrame:
     """
     from sklearn.metrics import accuracy_score, f1_score
 
+    pred = pred.reindex(columns=["key", "관련", "감성", "감정", *ISSUE.values()])  # 해석 실패만 있어도 칸이 있게
     m = gold.merge(pred, on="key", suffixes=("", "_p"), how="left").fillna("")
     rows = []
     for split in ["dev", "test", "all"]:
@@ -209,7 +236,7 @@ def main() -> None:
     df = df.iloc[i::n]
     if a.limit:
         df = df.head(a.limit)
-    tag = f"{a.mode}_{a.model}"
+    tag = f"{a.mode}_{a.model}_{PROMPT_V}"
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     skip = done_keys(tag)
     todo = df[~df["key"].isin(skip)]
