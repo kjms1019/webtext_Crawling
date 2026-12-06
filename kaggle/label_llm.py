@@ -27,6 +27,7 @@ import pandas as pd
 MODELS = {
     "qwen": "Qwen/Qwen2.5-7B-Instruct-AWQ",
     "exaone": "LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct-AWQ",
+    "qwen14": "Qwen/Qwen2.5-14B-Instruct-AWQ",
 }
 OUT_DIR = Path(os.environ.get("OUT_DIR", "/kaggle/working/out"))
 CHUNK = 1000
@@ -164,22 +165,31 @@ class Engine:
 
 
 def evaluate(pred: pd.DataFrame, gold: pd.DataFrame) -> pd.DataFrame:
-    """정답과 비교해 칸마다 정확도와 macro-F1을 낸다 (dev, test 따로)."""
+    """정답과 비교해 칸마다 정확도와 F1을 낸다 (dev, test 따로).
+
+    관련, 감성, 감정은 정답 클래스들에 대한 macro-F1, 쟁점은 1(해당)에 대한 F1이다.
+    감성과 쟁점은 정답이 "관련"인 문항, 감정은 정답이 "부정"인 문항에서 잰다.
+    모델이 관련 없음이라 하거나 해석에 실패해 빈칸이면 틀린 것으로 센다.
+    """
     from sklearn.metrics import accuracy_score, f1_score
 
-    m = gold.merge(pred, on="key", suffixes=("", "_p"))
+    m = gold.merge(pred, on="key", suffixes=("", "_p"), how="left").fillna("")
     rows = []
     for split in ["dev", "test", "all"]:
         g = m if split == "all" else m[m["split"] == split]
-        for col, cond in [("관련", None), ("감성", "관련"), ("감정", "부정"),
-                          *[(v, "관련") for v in ISSUE.values()]]:
-            sub = g if cond is None else g[g["감성" if cond == "부정" else "관련"] == cond]
-            sub = sub[sub[f"{col}_p"].astype(str) != ""] if col == "감정" else sub
+        for col, base in [("관련", None), ("감성", ("관련", "관련")), ("감정", ("감성", "부정")),
+                          *[(v, ("관련", "관련")) for v in ISSUE.values()]]:
+            sub = g if base is None else g[g[base[0]] == base[1]]
             if len(sub) == 0:
                 continue
-            y, p = sub[col].astype(str), sub[f"{col}_p"].astype(str)
+            y = sub[col].astype(str).replace("", "0" if col in ISSUE.values() else "")
+            p = sub[f"{col}_p"].astype(str).replace("", "x")
+            if col in ISSUE.values():
+                f1 = f1_score(y, p, labels=["1"], average="macro", zero_division=0)
+            else:
+                f1 = f1_score(y, p, labels=sorted(set(y) - {""}), average="macro", zero_division=0)
             rows.append({"split": split, "칸": col, "n": len(sub), "accuracy": round(accuracy_score(y, p), 3),
-                         "macro_f1": round(f1_score(y, p, average="macro", zero_division=0), 3)})
+                         "f1": round(f1, 3)})
     return pd.DataFrame(rows)
 
 
@@ -205,7 +215,7 @@ def main() -> None:
     todo = df[~df["key"].isin(skip)]
     print(f"[{tag} s{a.shard}] 전체 {len(df):,}, 이미 함 {len(df) - len(todo):,}, 남음 {len(todo):,}", flush=True)
 
-    eng = Engine(a.model, a.mock)
+    eng = Engine(a.model, a.mock) if len(todo) else None  # 다 했으면 모델을 올리지 않고 평가만 한다
     start, bad = time.time(), 0
     for k in range(0, len(todo), CHUNK):
         part = todo.iloc[k:k + CHUNK]
