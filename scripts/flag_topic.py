@@ -8,6 +8,7 @@ parent_id를 거슬러 올라가 자기 글(root)의 표시를 따른다.
 - 광고: 뉴스가 아닌 글 중 제목에 판매, 혜택, 후기 같은 표현(promo_title_regex)이 있고
   유출, 보상, 탈퇴 같은 말(promo_override_regex)은 없다. 이 중 본문에서 유출과 보상이 함께 나오면(comp_review_regex) 보상후기
   (예: 쿠팡 보상 쿠폰으로 산 화장품 후기). 둘 다 relevant=0이지만 보상후기는 따로 분석할 수 있다.
+  유튜브는 제목에 강한 사고어(youtube_core_regex)가 있으면 광고로 보지 않는다. 상품 쇼츠(hard_ad_regex)는 예외.
 - 빈칸(주제 맞음): 제목에 사고 핵심어(core_regex)가 있다.
 - 빈칸(주제 맞음): D0 이후 글이고 제목에 "기업명 + 대응어(response_regex)"가 있다.
 - 빈칸(주제 맞음): D0 이후 글이고 제목이나 본문에 기업명이 있으며, 본문에 사고어(body_regex)가
@@ -41,6 +42,8 @@ BODY = re.compile(TF["body_regex"])
 PROMO = re.compile(TF["promo_title_regex"], re.IGNORECASE)
 PROMO_OVERRIDE = re.compile(TF["promo_override_regex"])
 COMP_REVIEW = re.compile(TF["comp_review_regex"])
+YT_CORE = re.compile(TF["youtube_core_regex"])
+HARD_AD = re.compile(TF["hard_ad_regex"])
 OUT = DATA / "processed" / "topic_flags.csv"
 RELEVANT = {""}
 
@@ -109,7 +112,11 @@ def flag(row: pd.Series) -> str:
     name_t = has_name(t, c)
     if not name_t and re.search(TF["other_companies"][c], t):
         return "다른기업"
-    # 뉴스가 아닌 글: 판매, 혜택 표현이 있고 유출, 보상, 탈퇴 같은 말이 없으면 광고 (예: 홈캠 해킹 걱정 → 홈캠 판매)
+    # 유튜브 제목은 뉴스 묶음과 해시태그가 많아("알뜰폰", "MBK파트너스") 강한 사고어가 있으면 광고로 보지 않는다.
+    # 단 "보안 꿀템", "해킹 방지" 같은 상품 쇼츠는 그대로 광고로 둔다
+    if row["platform"] == "YOUTUBE" and YT_CORE.search(t) and not HARD_AD.search(t):
+        return ""
+    # 블로그, 보배드림, 유튜브: 판매, 혜택 표현이 있고 유출, 보상, 탈퇴 같은 말이 없으면 광고 (예: 홈캠 해킹 걱정 → 홈캠 판매)
     if row["platform"] != "NNEWS" and PROMO.search(t) and not PROMO_OVERRIDE.search(t):
         # 보상 쿠폰으로 산 물건 후기처럼 본문이 사고를 말하면 따로 표시한다 (보상 전략에 대한 반응으로 볼 수 있다)
         return "보상후기" if COMP_REVIEW.search(body) else "광고"
