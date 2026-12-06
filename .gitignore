@@ -22,3 +22,4 @@ __pycache__/
 chromedriver*
 .DS_Store
 .ipynb_checkpoints/
+logs/

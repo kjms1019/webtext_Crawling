@@ -57,7 +57,8 @@
     "BLOG": {"owner": "상운 (C2)", "doc_types": ["post"]},
     "PPOMPPU": {"owner": "가은 (C3)", "doc_types": ["post", "comment"]},
     "CLIEN": {"owner": "가은 (C3)", "doc_types": ["post", "comment"]},
-    "BOBAE": {"owner": "가은 (C3)", "doc_types": ["post", "comment", "reply"]}
+    "BOBAE": {"owner": "가은 (C3)", "doc_types": ["post", "comment", "reply"]},
+    "YOUTUBE": {"owner": "가은 (C3)", "doc_types": ["post", "comment", "reply"]}
   },
   "quota": {
     "NNEWS": {
@@ -70,7 +71,19 @@
     "BLOG": {"max_posts_per_day": 100, "sort": "관련도"},
     "PPOMPPU": {"rule": "검색 결과 중 기간 안의 글 전부와 그 댓글"},
     "CLIEN": {"rule": "검색 결과 중 기간 안의 글 전부와 그 댓글"},
-    "BOBAE": {"rule": "커뮤니티 통합검색에서 검색어마다 최신순, 기간 안의 관련 글 전부와 그 댓글", "max_consecutive_failures": 3}
+    "BOBAE": {"rule": "커뮤니티 통합검색에서 검색어마다 최신순, 기간 안의 관련 글 전부와 그 댓글", "max_consecutive_failures": 3},
+    "YOUTUBE": {
+      "rule": "YouTube Data API v3. 기간 창마다 관련도순 검색, 제목에 기업명이 있는 영상의 댓글",
+      "query_terms": ["개인정보 유출", "해킹"],
+      "windows": [[-21, -1, 21], [0, 7, 1], [8, 30, 3], [31, 90, 7], [91, 180, 30]],
+      "pilot_days": [0, 7],
+      "max_pages": 3,
+      "full_companies": ["COUPANG"],
+      "max_results": 50,
+      "search_calls_per_day_stop": 95,
+      "max_top_comments_per_video": 5000,
+      "max_reply_calls_per_video": 200
+    }
   },
   "politeness": {"min_delay_sec": 1.0, "max_delay_sec": 2.0},
   "encoding": "utf-8-sig",
