@@ -71,7 +71,14 @@ def write_json(path: Path, data) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-    os.replace(tmp, path)
+    for i in range(10):  # 윈도우에서 백신, 동기화가 잠시 파일을 잡으면 바꿔 넣기가 거부된다
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if i == 9:
+                raise
+            time.sleep(1)
 
 
 def quota_day() -> str:
