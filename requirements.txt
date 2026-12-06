@@ -6,3 +6,4 @@ kiwipiepy==0.24.1
 kss
 requests==2.34.2
 python-dotenv==1.2.4
+openpyxl==3.1.5

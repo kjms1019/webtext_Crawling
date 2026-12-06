@@ -98,11 +98,11 @@ docs.csv에 라벨을 더한 파일.
 |---|---|
 | sentiment, sent_score | 부정 / 중립 / 긍정, 점수 |
 | emotion | 분노 / 불안과 공포 / 불신과 냉소 / 기타 (부정 문서만) |
-| issue_blame, issue_comp, issue_fear, issue_churn, issue_lawsuit, issue_apology | 책임 추궁, 보상, 불안과 2차 피해, 이탈, 소송, 사과 평가 (0/1) |
+| issue_blame, issue_comp, issue_fear, issue_churn, issue_lawsuit, issue_apology, issue_external | 책임 추궁, 보상, 불안과 2차 피해, 이탈, 소송, 사과 평가, 외부 비난 (0/1) |
 
 ### labels/gold.csv
 
-사람이 붙인 정답 600건. doc_id, split(dev / test), labeler_a 라벨들, labeler_b 라벨들, final 라벨들.
+사람이 붙인 정답 600건. `scripts/label_agreement.py`가 만든다. item_id, 원자료 연결(company, doc_id), assign(공통 / 이름), split(dev 396 / test 204), 사람별 라벨, 최종 라벨(공통 문항은 다수결). 규칙은 [11_labeling_guide.md](11_labeling_guide.md).
 
 ## C. 분석용 데이터
 
