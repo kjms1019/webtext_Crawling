@@ -117,6 +117,11 @@ def main() -> None:
                 final = manual or final
                 disagree.append({"item_id": item, "field": c, **dict(zip(votes["system"], vals)), "final": final})
             row[c] = final
+        # 최종값도 규칙을 지킨다: 관련 없음이면 나머지 비움, 감성이 부정이 아니면 감정 비움
+        if row["관련"] != "관련":
+            row.update({c: "" for c in FIELDS if c != "관련"})
+        elif row["감성"] != "부정":
+            row["감정"] = ""
         rows.append(row)
     gold = key.merge(pd.DataFrame(rows), on="item_id", how="left")
     gold.to_csv(LAB / "gold.csv", index=False, encoding=CONFIG["encoding"])
