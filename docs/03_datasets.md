@@ -60,17 +60,19 @@ events/ 대응 코딩 ->   점수 계산                                        
 
 ### processed/docs.csv
 
-모든 플랫폼을 합친 정제본. 원자료 칼럼에 다음을 더한다.
+모든 플랫폼을 합친 정제본. `scripts/merge_docs.py`가 만든다. 행은 지우지 않고 표시만 하며, 분석 대상은 relevant=1, in_window=1, dup_of 빈칸인 행이다. 키는 (company, doc_id). 원자료 칼럼에 다음을 더한다.
 
 | 칼럼 | 설명 |
 |---|---|
+| unit_id | 판정 단위 글 ID (뉴스는 기사, 블로그와 보배드림은 본글, 유튜브는 영상) |
 | d_n | 그 기업 D0로부터 며칠째 |
+| in_window | 분석 구간(D-14 ~ D+180) 안이면 1 |
 | co_mention | 다른 대상 기업도 언급하면 그 기업 코드 (없으면 빈칸) |
 | mentions_skt | SKT를 함께 언급하면 1 (RQ3용) |
 | relevant | 주제 필터 통과 1 (아래 topic_flags 기준. 댓글과 답글은 자기 글의 값을 따른다) |
 | topic_flag | topic_flags.csv의 표시 |
 | is_ad | 광고, 체험단, 협찬, 판매글 1 (topic_flag가 광고 또는 보상후기면 1) |
-| dup_of | 중복이면 원본 doc_id |
+| dup_of | 같은 플랫폼, 기업 안에서 제목과 50자 이상 본문이 똑같은 앞 글의 doc_id |
 
 ### processed/topic_flags.csv
 

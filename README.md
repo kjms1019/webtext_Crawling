@@ -18,6 +18,7 @@
 | [docs/05_role_prompts.md](docs/05_role_prompts.md) | 역할별로 각자 Claude에 붙여 넣을 지시문 |
 | [docs/08_C1_nnews.md](docs/08_C1_nnews.md) | C1 뉴스 댓글 수집 결과와 주의점 |
 | [docs/09_topic_filter.md](docs/09_topic_filter.md) | **플랫폼 정합성과 공통 주제 필터** (정제 기준, 검증 결과) |
+| [docs/10_data_summary.md](docs/10_data_summary.md) | **수합 현황과 기초통계** (스크립트가 만든다) |
 | [config/study.json](config/study.json) | 기업, D0, 기간, 검색어, 수집량. **모든 코드가 이 파일만 읽는다** |
 
 ## 역할
@@ -52,7 +53,7 @@ set -a; source .env; set +a
 config/     study.json (기업, D0, 기간, 검색어, 수집량)
 common/     schema.py (공통 칼럼, 닉네임 해시, 작성 시각 변환, 저장)
 crawlers/   플랫폼별 수집기 (nnews.py, blog.py, ppomppu.py, clien.py)
-scripts/    validate_raw.py (형식 검사), flag_topic.py (주제 표시), 이후 정제와 집계 스크립트
+scripts/    validate_raw.py (형식 검사), flag_topic.py (주제 표시), merge_docs.py (병합), describe_data.py (기초통계), 이후 라벨링과 집계 스크립트
 docs/       연구 설계와 명세
 ```
 
