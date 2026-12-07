@@ -115,9 +115,12 @@ Coombs(2007)의 구조인 위기 책임, 대응 전략, 이해관계자 반응�
 - 박정연, 서혜선 (2025). SNS 텍스트 데이터 기반 SKT 해킹 사건 관련 여론 동향 분석. Journal of The Korean Data Analysis Society, 27(5), 1567-1576.
 - 한민수, 민진영 (2024). 개인정보 유출 사건에 대한 대중의 반응 연구: 주가와 댓글을 통한 탐색적 분석. 경영정보학연구, 26(3), 241-259. doi:10.14329/isr.2024.26.3.241
 - 서승우, 고영준, 이홍주 (2024). 온라인 정보 보호: 소셜 미디어 내 정보 유출 반응 분석. 지식경영연구, 25(1), 1-19. doi:10.15813/kmr.2024.25.1.001
-- 김보라, 김우희, 정윤혁 (2017). 기업의 위기대응전략에 대한 소셜 미디어 이용자의 반응 연구. 한국빅데이터학회지, 2(1), 27-. (끝 쪽 확인 필요)
+- 김보라, 김우희, 정윤혁 (2017). 기업의 위기대응전략에 대한 소셜 미디어 이용자의 반응 연구. 한국빅데이터학회지, 2(1), 27-39.
+- Kim, H., Park, J., Cha, M., & Jeong, J. (2015). The effect of bad news and CEO apology of corporate on user responses in social media. PLoS ONE, 10(5), e0126358.
+- Ma, L., & Zhan, M. (2016). Effects of attributed responsibility and response strategies on organizational reputation: A meta-analysis of situational crisis communication theory research. Journal of Public Relations Research, 28(2), 102-119. doi:10.1080/1062726X.2016.1166367
+- Sinanaj, G., Muntermann, J., & Cziesla, T. (2015). How data breaches ruin firm reputation on social media! Insights from a sentiment-based event study. Wirtschaftsinformatik 2015, 902-916.
 - 민지선, 최성락 (2015). 위기 유형별 위기 대응 커뮤니케이션 전략 실태 연구. 한국콘텐츠학회논문지, 15(12).
 
-확인 필요: Kashmiri et al.(2017) 저자명, Sabherwal et al.(ISR) 저자, 이은곤(2025) 존재 여부. 박정연, 서혜선(2025), 한민수, 민진영(2024), 서승우 외(2024), 김보라 외(2017)는 2026-12-07에 서지를 확인했다.
+확인 필요: Kashmiri et al.(2017) 저자명, Sabherwal et al.(ISR)는 Schlackl, Pethig, Hoehle, Sabherwal(SSRN 5904902)로 보임, 이은곤(2025) 존재 여부. 박정연, 서혜선(2025), 한민수, 민진영(2024), 서승우 외(2024), 김보라 외(2017)는 2026-12-07에 서지를 확인했다.
 
 전처리, 라벨링, 집계 기준별 근거 문헌은 [13_criteria_references.md](13_criteria_references.md).
