@@ -93,4 +93,6 @@
 | 2026-12-07 | 상운 | B | 언급량 본 지표를 in_analysis_B(relevant=1, 중복 아님, LLM 관련 판정과 라벨 성공 여부 무관)로 바꿈. 중복 포함, 광고와 보상후기, 기업 전체(사고전_무관 포함) 언급량도 따로 셈 | 관심은 감성과 무관하다 (이 문서 B). 결과는 [research/sangun.md](research/sangun.md) |
 | 2026-12-07 | 상운 | A | 전처리 변경 없음. 발표일 차이를 같은 기업 ±14일의 발표 없는 날 차이와 비교(지역 위약)하는 비교 기준을 더함 | Bernal et al.(2017)의 시간 변동 교란 요인 |
 | 2026-12-07 | 상운 | C | 부정 글 88,161건의 감정을 KOTE 공개 모델(searle-j/kote_for_easygoing_people)로 다시 붙임 (emotion_C, 공통 emotion은 그대로). 44개 감정을 묶는 표는 정답을 보기 전에 고정했다. 정답 test 정확도는 LLM 0.495에서 0.570으로 올랐다 | 감정 정확도 0.4대 (이 문서 C). 결과는 [research/sangun.md](research/sangun.md) 13장 |
+| 2026-12-07 | 가은 | E | 전처리 변경 없음. 플랫폼별 LLM 치우침을 정답 표본으로 재서 neg_share 보정값을 같이 냄. 신뢰구간은 기사·영상·본글 단위 군집 부트스트랩 | 이 문서 E (플랫폼별 치우침). 결과는 [research/gaeun.md](research/gaeun.md) |
+| 2026-12-07 | 가은 | F | in_analysis_F = in_analysis 1 또는 topic_flag "다른기업"(구간 안, 중복 아님) 4,235건 되살림. 라벨이 없어 언급량에만 씀. 정부·업계·연쇄 표현 사전(정밀도 확인, 블로그 제외) | 이 문서 F. 결과는 [research/gaeun.md](research/gaeun.md) |
 | 2026-12-07 | 상운 | D | 원문 전체, kiwipiepy 명사, 고정 불용어(STOP_D), 기사·영상·본글 단위 문서, 있음/없음 세기, 기업 x 플랫폼 1,500개 상한 표본, 정규화 원문 거의 중복 3,009건 제외 | 이 문서 D, Denny & Spirling(2018). 결과는 [research/sangun.md](research/sangun.md) 13장 |
