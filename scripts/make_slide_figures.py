@@ -584,11 +584,13 @@ def tab_hypotheses() -> None:
     """가설 판정 요약표."""
     rows = [
         ["H1", "Rebuild strategies (apology, compensation) reduce negativity", "Not supported",
-         "Same as non-announcement days (-0.6 vs -1.0 %p)"],
+         "= non-announcement days; 144 specs, none significant"],
         ["H1a/b", "Apology alone reduces / does not reduce negativity", "Cannot judge",
          "Only 2 cases, both at National Assembly hearings"],
         ["H2", "Apology + compensation + corrective beats apology only", "Cannot judge",
-         "Same reason; compensation talk rose in 16 of 19"],
+         "Same reason (only 2 apology-only cases)"],
+        ["H2'", "Compensation announcements raise compensation talk", "Supported",
+         "16 of 19 up; 24/24 specs; exposure model + placebo"],
         ["H3", "Defensive strategies increase anger and blame", "Not supported", "Also with re-labelled emotions"],
         ["H4", "Defensive strategies re-ignite attention", "Not supported", "Only in the first week"],
         ["H5", "Attention fades fast, negativity persists", "Supported (size)",
@@ -602,7 +604,73 @@ def tab_hypotheses() -> None:
     table_png(df, "17_hypothesis_summary", "Hypotheses and results", col_w=[0.7, 5.0, 1.7, 4.4],
               note="Hypotheses H1 to H5 were fixed before data collection. 'Not supported' means no evidence of an "
                    "effect; with 95% CI the 7-day effect of one statement is within about +/-5 %p.",
-              highlight_rows=[5])
+              highlight_rows=[3, 6])
+
+
+# ---------- 7. 강건성 (가은 스펙 곡선, 노출 모형) ----------
+
+HYP_EN = {"H1": "H1  Rebuild -> less negativity", "H2a": "H2  + Compensation -> less negativity",
+          "H2b": "H2'  Compensation -> compensation talk", "H3-분노": "H3  Defence -> more anger",
+          "H3-책임": "H3  Defence -> more blame", "H4": "H4  Defence -> more attention"}
+
+
+def tab_robustness() -> None:
+    """가설 x 분석 방법 판정 행렬."""
+    sv = pd.read_csv(AN / "gaeun" / "spec_verdict.csv").set_index("가설")
+    ev = pd.read_csv(AN / "gaeun" / "exposure_verdict.csv").set_index("가설")
+    first = {"H1": "Not supported", "H2a": "Cannot judge (n=2)", "H2b": "16/19 up, p=0.026",
+             "H3-분노": "Not supported", "H3-책임": "Opposite", "H4": "Not supported"}
+    placebo = {"H1": "= ordinary days", "H2a": "-", "H2b": "-", "H3-분노": "= ordinary days (KOTE)",
+               "H3-책임": "-", "H4": "= ordinary days (after D+7)"}
+
+    def spec(h: str) -> str:
+        r = sv.loc[h]
+        return f"{100 * r['가설 방향 비율']:.0f}% in direction, {100 * r['단측 유의 비율']:.0f}% sig."
+
+    def expo(h: str) -> str:
+        r = ev.loc[h]
+        tag = "supported" if r["판정"].startswith("탐색적 지지") else ("opposite*" if "반대" in r["판정"] else "n.s.")
+        return f"b={r['본 모형 계수']:+.3f}, p={r['단측 p']:.2f} ({tag})"
+
+    rows = [[HYP_EN[h], first[h], placebo[h], spec(h), expo(h)] for h in HYP_EN]
+    df = pd.DataFrame(rows, columns=["Hypothesis", "1. Pre-post test", "2. vs non-announcement days",
+                                     "3. Specification curve", "4. Exposure model"])
+    table_png(df, "18_robustness_matrix", "Four designs, one answer: only compensation talk responds to statements",
+              col_w=[3.6, 2.0, 2.6, 3.0, 3.2], highlight_rows=[2],
+              note="2: Sangun (A3, B5, C5). 3: Gaeun, 24 to 144 pre-registered specifications per hypothesis "
+                   "(one-sided p < .05). 4: Gaeun, all statements and external events in one daily regression with "
+                   "time splines; placebo shifts statements 14 days earlier. *Opposite effect also in placebo (timing).")
+
+
+def fig_spec_curve() -> None:
+    """스펙 곡선 영어판 (가은)."""
+    a = pd.read_csv(AN / "gaeun" / "spec_all.csv")
+    hs = list(HYP_EN)
+    fig, axes = plt.subplots(len(hs), 1, figsize=(11, 2.1 * len(hs)), sharex=False)
+    for ax, h in zip(axes, hs):
+        d = a[(a.hyp == h) & a.t.notna()].copy()
+        sign = -1 if h in ("H1", "H2a") else 1  # 가설 방향을 양수로
+        d["tt"] = sign * d.t
+        d = d.sort_values("tt").reset_index(drop=True)
+        col = np.where(d.p1 < 0.05, ATT_C, np.where(d.p1 < 0.10, "#7FB3D9", PLACEBO))
+        ax.scatter(d.index, d.tt, c=col, s=12)
+        pr = d[d.primary.astype(str) == "True"]
+        ax.scatter(pr.index, pr.tt, marker="*", color=NEG_C, s=160, zorder=3, label="Pre-specified main spec")
+        ax.axhline(0, color=INK, lw=0.8)
+        ax.axhline(1.645, color=MUTED, lw=0.8, ls="--")
+        ax.set_title(f"{HYP_EN[h]}   ({len(d)} specs, {100 * (d.tt > 0).mean():.0f}% in direction, "
+                     f"{100 * (d.p1 < 0.05).mean():.0f}% one-sided sig.)", fontsize=11)
+        ax.set_xticks([])
+        ax.set_ylabel("t (hyp. dir.)", fontsize=9)
+        ax.grid(axis="x", visible=False)
+    axes[0].legend(loc="upper left", fontsize=9)
+    fig.suptitle("Specification curves: every reasonable analysis choice, ranked by effect",
+                 x=0.01, ha="left", fontsize=14, fontweight="bold")
+    fig.text(0.01, -0.01, "Blue: one-sided p < .05; light blue: p < .10; dashed line: t = 1.645. "
+             "Specs vary window (3/7/14 days), unit (bundle / bundle x platform), sample, treatment and outcome "
+             "definitions.", fontsize=9, color=MUTED)
+    fig.tight_layout()
+    save(fig, "19_spec_curves")
 
 
 def main() -> None:
@@ -626,6 +694,8 @@ def main() -> None:
     fig_fear()
     fig_spillover()
     tab_hypotheses()
+    tab_robustness()
+    fig_spec_curve()
 
 
 if __name__ == "__main__":

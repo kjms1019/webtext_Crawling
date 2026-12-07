@@ -121,6 +121,9 @@ Coombs(2007)의 구조인 위기 책임, 대응 전략, 이해관계자 반응�
 - Sinanaj, G., Muntermann, J., & Cziesla, T. (2015). How data breaches ruin firm reputation on social media! Insights from a sentiment-based event study. Wirtschaftsinformatik 2015, 902-916.
 - Kashmiri, S., Nicol, C., & Hsu, L. (2017). Birds of a feather: Intra-industry spillover of the Target customer data breach and the shielding role of IT, marketing, and CSR. Journal of the Academy of Marketing Science, 45(2), 208-228.
 - Pfeffer, J., Zorbach, T., & Carley, K. M. (2014). Understanding online firestorms: Negative word-of-mouth dynamics in social media networks. Journal of Marketing Communications, 20(1-2), 117-128.
+- Simonsohn, U., Simmons, J. P., & Nelson, L. D. (2020). Specification curve analysis. Nature Human Behaviour, 4(11), 1208-1214. doi:10.1038/s41562-020-0912-z
+- Steegen, S., Tuerlinckx, F., Gelman, A., & Vanpaemel, W. (2016). Increasing transparency through a multiverse analysis. Perspectives on Psychological Science, 11(5), 702-712. doi:10.1177/1745691616658637
+- Benoit, W. L. (1997). Image repair discourse and crisis communication. Public Relations Review, 23(2), 177-186.
 - 민지선, 최성락 (2015). 위기 유형별 위기 대응 커뮤니케이션 전략 실태 연구. 한국콘텐츠학회논문지, 15(12).
 
 확인 필요: Sabherwal et al.(ISR)는 Schlackl, Pethig, Hoehle, Sabherwal(SSRN 5904902)로 보임, 이은곤(2025) 존재 여부. 박정연, 서혜선(2025), 한민수, 민진영(2024), 서승우 외(2024), 김보라 외(2017), Kashmiri 외(2017), Pfeffer 외(2014)는 2026-12-07에 서지를 확인했다. 기여 주장에 쓰는 문헌의 원문 확인은 [16_contribution_evidence.md](16_contribution_evidence.md).

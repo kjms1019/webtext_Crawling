@@ -20,7 +20,9 @@
 | 14_platform_differences.png | 19 | 플랫폼별 보정 neg_share와 쟁점 | 가은 E1, E2 |
 | 15_rq2_fear_by_breach.png | 19 | 유출 규모와 불안 | 상운 C3 |
 | 16_rq3_spillover.png | 19 | 쿠팡 사고 전후 14일 앞선 기업 글 구성 | 가은 F1 |
-| 17_hypothesis_summary.png | 7 또는 20 | 가설별 판정 요약 | 17 문서 |
+| 17_hypothesis_summary.png | 7 또는 20 | 가설별 판정 요약 (H2' 보상 쟁점 행 추가) | 17 문서 |
+| 18_robustness_matrix.png | 15 | 가설 x 네 설계(전후, 발표 없는 날, 스펙 곡선, 노출 모형) 판정 행렬 | 상운 A3, 가은 spec_verdict, exposure_verdict |
+| 19_spec_curves.png | 부록 | 스펙 곡선 영어판 (24 ~ 144가지 분석) | 가은 spec_all |
 
 ## 쓸 때 주의
 
