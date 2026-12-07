@@ -92,11 +92,14 @@ events/ 대응 코딩 ->   점수 계산                                        
 
 ### processed/docs_labeled.csv
 
-docs.csv에 라벨을 더한 파일.
+docs.csv의 모든 행에 LLM 라벨(Kaggle, Qwen2.5-14B)을 더한 파일. `scripts/merge_labels.py`가 만든다. 라벨링 대상(relevant=1, 분석 구간 안, 중복 아님)이 아닌 행은 라벨 칸이 빈칸이다. 결과 요약은 [12_llm_labels.md](12_llm_labels.md).
 
 | 칼럼 | 값 |
 |---|---|
-| sentiment, sent_score | 부정 / 중립 / 긍정, 점수 |
+| label_ok | 라벨링 대상 중 LLM 출력을 해석했으면 1, 실패 0 |
+| llm_relevant | LLM 판단 관련 1, 관련 없음 0 |
+| in_analysis | 분석 대상 1: 라벨링 대상이고 label_ok=1, llm_relevant=1 |
+| sentiment, sent_score | 부정 / 중립 / 긍정, -1 / 0 / 1 |
 | emotion | 분노 / 불안과 공포 / 불신과 냉소 / 기타 (부정 문서만) |
 | issue_blame, issue_comp, issue_fear, issue_churn, issue_lawsuit, issue_apology, issue_external | 책임 추궁, 보상, 불안과 2차 피해, 이탈, 소송, 사과 평가, 외부 비난 (0/1) |
 
@@ -108,7 +111,19 @@ docs.csv에 라벨을 더한 파일.
 
 ### analysis/daily.csv
 
-기업 x 플랫폼 x 날짜 1행. n_posts, n_comments, mentions, neg_ratio, anger_ratio, fear_ratio, issue_*_ratio, 각각의 7일 이동평균.
+기업 x 플랫폼(NNEWS, BLOG, BOBAE, YOUTUBE, 합계 ALL) x 날짜(D-14 ~ D+180) 1행. 글이 없는 날도 0으로 채운다. `scripts/aggregate.py`가 세 표를 함께 만든다.
+
+| 칼럼 | 설명 |
+|---|---|
+| n_labeled | 라벨링한 글 수 (label_ok=1) |
+| n_docs, mentions | 분석 대상 글 수 (in_analysis=1). 언급량 |
+| n_posts, n_comments | 그중 본글, 댓글과 답글 |
+| n_neg, n_pos, n_anger, n_fear, n_distrust, n_issue_* | 개수 |
+| neg_ratio, pos_ratio | 부정, 긍정 글 / n_docs |
+| neg_share | 부정 글 / n_labeled. LLM이 중립 글을 관련 없음으로 빼는 경향 때문에 neg_ratio는 정답보다 높다. 수준 비교에는 neg_share를 쓴다 ([12_llm_labels.md](12_llm_labels.md)) |
+| anger_ratio, fear_ratio, distrust_ratio | 분노, 불안과 공포, 불신과 냉소 / 부정 글 |
+| issue_*_ratio | 쟁점 표시 글 / n_docs |
+| *_ma7, mentions_ma7 | 그날 포함 앞 7일 합으로 낸 비율, 언급량은 7일 평균 |
 
 ### analysis/event_windows.csv
 
@@ -116,13 +131,16 @@ docs.csv에 라벨을 더한 파일.
 
 | 칼럼 | 설명 |
 |---|---|
-| event_id, company, platform, d_n | |
+| event_id, company, platform, d_n, announced_at, speaker | 발표일 e의 전 k일은 [e-k, e-1], 후 k일은 [e, e+k-1] |
 | deny, diminish, rebuild, bolster, corrective | 발표별 전략 점수 (04_codebook.md 계산식) |
-| pre7_*, post7_*, delta7_* | 전후 7일의 부정 비율, 분노 비율, 공포 비율, 언급량, 쟁점 비율과 차이 |
+| pre7_*, post7_*, delta7_* | 전후 7일의 하루 평균 언급량(mentions), neg_ratio, neg_share, 분노, 공포, 불신 비율, 쟁점 비율과 차이 (delta = 후 - 전) |
 | delta3_*, delta14_* | 전후 3일, 14일 기준 차이 (민감도 확인) |
-| n_pre7, n_post7 | 전후 문서 수 |
-| overlap_flag | 전후 7일 안에 외부 사건이나 다른 발표가 있으면 1 |
+| n_pre{3,7,14}, n_post{3,7,14} | 전후 분석 대상 글 수 |
+| overlap_flag, overlap_with | 전후 7일 안에 같은 기업의 다른 발표나 외부 사건(external_events.csv, 같은 기업이나 ALL)이 있으면 1, 그 ID들 |
 
 ### analysis/company_summary.csv
 
-기업 1행. 전략 점수 평균, 일관성, 전체 부정 비율, 최고 언급량과 그 날(D+n), 버즈 지속기간(10%, 20%), 재점화 횟수, 1위 쟁점, 이탈 비율, 언급량 반감기, 부정 비율 반감기.
+기업 1행. 전략 점수 평균, 일관성(response_company_final.csv), 전체 neg_ratio와 neg_share, 분노 비율, 최고 언급량과 그 날(7일 평균 기준 peak_*, 하루 기준 peak_mentions_day*), 버즈 지속기간(buzz_end10_d_n, buzz_end20_d_n), 재점화 횟수, 1위 쟁점, 이탈 비율, 언급량 반감기, 부정 비율 반감기. 시계열 지표는 플랫폼 합계(ALL)의 7일 이동평균으로 낸다.
+
+- 언급량 기준선(D-14 ~ D-1)은 주제 필터가 사고 전 글을 대부분 거르기 때문에 쿠팡, 롯데카드는 0이다. KT는 9/6 공지 전부터 소액결제 피해 보도가 있어 기준선이 있다.
+- 부정 비율 정점은 D0 ~ D+30 안에서 찾는다. 기준선 글이 30건 미만이면 부정 비율 반감기는 빈칸이다 (쿠팡, 롯데카드).
