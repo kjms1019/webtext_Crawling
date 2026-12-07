@@ -4,3 +4,6 @@ numpy==2.5.4
 scipy==1.18.1
 kiwipiepy==0.24.1
 kss
+requests==2.34.2
+python-dotenv==1.2.4
+openpyxl==3.1.5

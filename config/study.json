@@ -3,9 +3,10 @@
   "companies": {
     "KT": {
       "name_ko": "KT",
+      "aliases": ["케이티"],
       "d0": "2025-09-06",
       "d0_status": "confirmed",
-      "d0_note": "확정(R1). 9/6 KT 홈페이지 공식 입장(무단 소액결제 대응: 상품권 결제 한도 100만→10만원 축소, 이상 결제 실시간 모니터링, 피해 의심 고객 개별 연락)이 회사의 첫 공개. 9/1 경찰 통보, 9/5 차단, 9/8 KISA 신고, 9/11 대표 기자회견과 IMSI 유출 공개. 공지 원문 URL 미확보, 근거 기사: https://www.tokenpost.kr/news/society/283406 , https://www.khan.co.kr/article/202509101823001 . 유출(IMSI) 공개 기준이면 9/11",
+      "d0_note": "R1 확정(events/incidents.csv disclosure_date, KT-E01 9/6 홈페이지 공지). 후보였던 9/9는 소액결제 보도 확산일. 수집은 9/9 기준 D-21부터라 분석 구간(D-14 ~ D+180)은 모두 들어 있다",
       "extra_query": "소액결제",
       "exclude": ["KT위즈", "kt wiz", "KT&G", "케이티앤지"]
     },
@@ -13,7 +14,7 @@
       "name_ko": "롯데카드",
       "d0": "2025-09-01",
       "d0_status": "confirmed",
-      "d0_note": "확정(R1). 9/1 롯데카드 홈페이지 팝업 공지('온라인 결제 시스템에서 외부 해커의 침투 흔적이 발견돼 조사 중', '현재까지 개인정보 유출 사실은 확인되지 않았다')와 같은 날 금감원 신고. 9/4 대표 사과문, 9/18 297만 명 유출 발표. 공지 원문 URL 미확보, 근거 기사: https://m.newspim.com/news/view/20250901001117 , https://www.boannews.com/news/articleView.html?idxno=139022",
+      "d0_note": "R1 확정(events/incidents.csv disclosure_date, LOTTECARD-E01 9/1 홈페이지 공지). 9/18 297만 명 유출 발표",
       "extra_query": "카드 재발급",
       "exclude": ["롯데자이언츠", "롯데 자이언츠"]
     },
@@ -21,7 +22,7 @@
       "name_ko": "쿠팡",
       "d0": "2025-11-20",
       "d0_status": "confirmed",
-      "d0_note": "확정(R1). 11/20 쿠팡이 해당 고객 개별 공지와 언론 입장으로 첫 공개('18일 고객 개인정보가 비인가 조회된 것으로 확인', 약 4,500계정). 11/16 고객 제보, 11/19 KISA 신고, 11/29 3,370만 계정으로 확대 발표. 공지 원문 URL 미확보, 근거 기사: https://www.boannews.com/news/articleView.html?idxno=140473 , 정부 조사결과 https://www.korea.kr/briefing/policyBriefingView.do?newsId=156744092",
+      "d0_note": "R1 확정(events/incidents.csv disclosure_date, COUPANG-E01 11/20 고객 문자). 11/29 3,370만 계정으로 확대 발표",
       "extra_query": "탈퇴",
       "exclude": ["쿠팡플레이 중계", "쿠팡플레이 스포츠"]
     }
@@ -36,12 +37,20 @@
   "query_terms": ["해킹", "유출", "개인정보", "사과", "보상"],
   "relevance_regex": "유출|해킹|개인정보|유심|보상|사과|소액결제|펨토셀|과징금|탈퇴|해지|번호이동|재발급|위약금|보안|CVC|카드번호",
   "topic_filter": {
-    "_why": "수집 단계의 관련어 필터는 넓다. 정제 단계에서 글(뉴스는 기사) 제목으로 주제를 한 번 더 거른다. 원자료는 지우지 않고 표시만 한다.",
-    "core_regex": "유출|해킹|개인정보|정보\\s*보호|보안|털|침해|소액결제|펨토셀|유심|재발급|CVC|카드번호|스미싱|과징금|사이버|2차\\s*피해|청문회|위약금",
-    "response_regex": "사과|보상|탈퇴|해지|대표|사태|피해",
+    "_why": "수집 필터는 플랫폼마다 달라서 정제 단계에서 같은 기준으로 다시 거른다. 원자료는 지우지 않고 글(뉴스는 기사, 유튜브는 영상) 단위로 표시만 한다. 댓글과 답글은 자기 글의 표시를 따른다.",
+    "core_regex": "유출|해킹|개인\\s*정보|고객\\s*정보|정보\\s*보호|정보\\s*노출|보안|털|침해|소액\\s*결제|펨토셀|유심\\s*(?:교체|해킹|보호|무상|무료|정보)|재발급|CVC|카드번호|스미싱|과징금|사이버|2차\\s*피해|청문회|국정\\s*조사|위약금|집단\\s*소송|보상\\s*(?:쿠폰|안|금|책|방안|대책|이용권)|구매\\s*이용권|1\\.?7\\s*조|탈팡",
+    "response_regex": "사과|보상|탈퇴|해지|대표|사태|피해|소송|불매|탈팡|이용권|쿠폰|노출|고객\\s*보답|번호\\s*이동|김범석|박대준|김영섭|조좌진|국감|국정\\s*감사|사퇴|책임론|뚫[리린렸려]",
+    "body_regex": "유출|해킹|개인\\s*정보|고객\\s*정보|정보\\s*노출|침해|털렸|털린|소액\\s*결제|펨토셀|유심\\s*(?:교체|해킹|보호|무상|무료|정보|유출)|과징금|위약금\\s*면제|재발급|CVC|집단\\s*소송|보상\\s*(?:쿠폰|안|금|책|이용권)|고객\\s*보답|탈퇴|탈팡|불매",
+    "body_min_hits": {"_why": "본문 길이(글자)에 따라 사고어가 몇 번 나와야 하는지", "300": 1, "1000": 2, "long": 3},
+    "promo_override_regex": "유출|개인\\s*정보|소액\\s*결제|위약금|보상|보답|탈퇴|탈팡|집단\\s*소송|유심\\s*(?:교체|무상|무료)",
+    "comp_review_regex": "(?:유출|해킹|개인\\s*정보)[^.。!?\\n]{0,40}(?:보상|보답|이용권|쿠폰)|(?:보상|보답|이용권|쿠폰)[^.。!?\\n]{0,40}(?:유출|해킹|개인\\s*정보)",
+    "youtube_core_regex": "유출|해킹|침해|털렸|털린|털려|뚫[리린렸려]|정보\\s*노출|소액\\s*결제|청문회|위약금|탈팡",
+    "hard_ad_regex": "꿀템|추천템|구매\\s*링크|해킹\\s*방지",
+    "comment_evidence": {"_why": "본문이 이미지뿐인 커뮤니티 글은 댓글로 판단한다. 댓글 중 body_regex에 걸리는 것이 min_count개 이상이고 min_share 이상이면 주제 맞음", "min_count": 2, "min_share": 0.1},
+    "promo_title_regex": "아이폰\\s*1\\d|갤럭시|재고|특가|성지|사은품|요금제|공식몰|대리점|탑씨에스|텔레캅|CCTV|홈캠|스카이라이프|사전\\s*예약|셀프\\s*개통|알뜰|체험단|파트너스|할인|최저가|생일|혜택|후기|리뷰|추천|고객센터|홈페이지|부가서비스|가이드",
     "other_companies": {
-      "KT": "쿠팡|롯데카드|SKT|SK텔레콤|LG\\s*U\\+|LGU\\+|LG유플|홈플|아이폰|미리\\s*보상",
-      "LOTTECARD": "쿠팡|KT|SKT|SK텔레콤|LG\\s*U\\+|LGU\\+|LG유플|홈플|아이폰",
+      "KT": "쿠팡|롯데카드|SKT|SK텔레콤|LG\\s*U\\+|LGU\\+|LG유플|홈플|미리\\s*보상",
+      "LOTTECARD": "쿠팡|KT|SKT|SK텔레콤|LG\\s*U\\+|LGU\\+|LG유플|홈플",
       "COUPANG": "KT|롯데카드|SKT|SK텔레콤|LG\\s*U\\+|LGU\\+|LG유플|홈플"
     }
   },
@@ -50,7 +59,8 @@
     "BLOG": {"owner": "상운 (C2)", "doc_types": ["post"]},
     "PPOMPPU": {"owner": "가은 (C3)", "doc_types": ["post", "comment"]},
     "CLIEN": {"owner": "가은 (C3)", "doc_types": ["post", "comment"]},
-    "BOBAE": {"owner": "가은 (C3)", "doc_types": ["post", "comment", "reply"]}
+    "BOBAE": {"owner": "가은 (C3)", "doc_types": ["post", "comment", "reply"]},
+    "YOUTUBE": {"owner": "가은 (C3)", "doc_types": ["post", "comment", "reply"]}
   },
   "quota": {
     "NNEWS": {
@@ -63,7 +73,19 @@
     "BLOG": {"max_posts_per_day": 100, "sort": "관련도"},
     "PPOMPPU": {"rule": "검색 결과 중 기간 안의 글 전부와 그 댓글"},
     "CLIEN": {"rule": "검색 결과 중 기간 안의 글 전부와 그 댓글"},
-    "BOBAE": {"rule": "커뮤니티 통합검색에서 검색어마다 최신순, 기간 안의 관련 글 전부와 그 댓글", "max_consecutive_failures": 3}
+    "BOBAE": {"rule": "커뮤니티 통합검색에서 검색어마다 최신순, 기간 안의 관련 글 전부와 그 댓글", "max_consecutive_failures": 3},
+    "YOUTUBE": {
+      "rule": "YouTube Data API v3. 기간 창마다 관련도순 검색, 제목에 기업명이 있는 영상의 댓글",
+      "query_terms": ["개인정보 유출", "해킹"],
+      "windows": [[-21, -1, 21], [0, 7, 1], [8, 30, 3], [31, 90, 7], [91, 180, 30]],
+      "pilot_days": [0, 7],
+      "max_pages": 3,
+      "full_companies": ["COUPANG", "KT", "LOTTECARD"],
+      "max_results": 50,
+      "search_calls_per_day_stop": 95,
+      "max_top_comments_per_video": 5000,
+      "max_reply_calls_per_video": 200
+    }
   },
   "politeness": {"min_delay_sec": 1.0, "max_delay_sec": 2.0},
   "encoding": "utf-8-sig",

@@ -44,6 +44,8 @@ config/study.json, common/schema.py를 읽고 규칙을 따라줘.
 
 ## C3 뽐뿌, 클리앙 (가은)
 
+> 처음 지시문이다. 이후 보배드림(BOBAE)과 유튜브(YOUTUBE)로 바뀌었다. docs/06, 07 참고.
+
 ```
 플랫폼 코드 PPOMPPU, CLIEN. 파일은 crawlers/ppomppu.py, crawlers/clien.py.
 1) 각 사이트의 자체 검색에서 검색어(common.schema.queries)마다 최신순으로 내려가며 기간 안의 글을 모아.

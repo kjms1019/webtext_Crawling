@@ -1,5 +1,15 @@
 # 이 저장소에서 일하는 Claude에게
 
+## 지금은 연구 단계다 (2026-12-07부터)
+
+수집, 정제, 라벨링, 기본 집계는 끝났다. **먼저 `docs/00_START_HERE.md`를 읽는다.** 그다음 `docs/01_research_design.md`, `docs/14_research_lineages.md`, `docs/13_criteria_references.md`.
+
+- 연구용 데이터는 `processed/docs_labeled.csv`와 `analysis/`다. 분석 대상은 `in_analysis == "1"`.
+- 부정 비율 수준 비교에는 `neg_share`를 쓴다 (`neg_ratio`는 LLM 치우침으로 높게 나온다).
+- 각자 코드는 `research/{이름}/`, 노트는 `docs/research/{이름}.md`, 브랜치는 `research/{이름}`. 공통 스크립트와 공통 정의는 혼자 바꾸지 않는다.
+
+아래는 수집 단계 규칙이다. 데이터를 다시 모을 때 지킨다.
+
 이 저장소는 팀원 셋이 각자 Claude로 데이터를 나눠 수집하는 프로젝트다. 셋의 결과가 그대로 합쳐져야 하므로 아래 규칙을 반드시 지킨다.
 
 ## 먼저 읽을 것
