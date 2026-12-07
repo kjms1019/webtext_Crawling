@@ -95,9 +95,17 @@ def window_stats(day: pd.DataFrame, lo: int, hi: int) -> dict:
     return r
 
 
+def event_file(name: str) -> Path:
+    """events/ 파일 경로. 드라이브에는 최종본 이름 앞에 ★가 붙어 있어 둘 다 찾는다."""
+    for p in (EV / name, EV / f"★{name}"):
+        if p.exists():
+            return p
+    raise SystemExit(f"{EV}에 {name}(또는 ★{name})이 없습니다.")
+
+
 def load_events() -> pd.DataFrame:
     """대응 발표와 발표별 전략 점수."""
-    ev = pd.read_csv(EV / "response_scores_summary_final.csv", encoding="utf-8-sig")
+    ev = pd.read_csv(event_file("response_scores_summary_final.csv"), encoding="utf-8-sig")
     ev["d_n"] = ev["d_n"].astype(int)
     return ev
 
@@ -146,7 +154,7 @@ def first_day(s: pd.Series, cond: pd.Series, after: int) -> float:
 
 def make_company_summary(daily: pd.DataFrame, a: pd.DataFrame) -> pd.DataFrame:
     """company_summary.csv. 시계열 지표는 모든 플랫폼을 합친(ALL) 7일 이동평균으로 낸다."""
-    strat = pd.read_csv(EV / "response_company_final.csv", encoding="utf-8-sig").set_index("company")
+    strat = pd.read_csv(event_file("response_company_final.csv"), encoding="utf-8-sig").set_index("company")
     rows = []
     for co, d in daily[daily["platform"] == "ALL"].groupby("company"):
         d = d.sort_values("d_n").reset_index(drop=True)

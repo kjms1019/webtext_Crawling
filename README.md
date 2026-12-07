@@ -3,6 +3,8 @@
 서강대 「웹 데이터 스크래핑과 텍스트 분석」 기말 팀 프로젝트 저장소.
 팀: 준모, 가은, 상운
 
+> **지금은 연구 단계 (2026-12-07~).** 수집, 정제, 라벨링, 기본 집계가 끝났다. [docs/00_START_HERE.md](docs/00_START_HERE.md)부터 읽는다.
+
 ## 한 줄 요약
 
 2025년 국내 개인정보 유출 사고 3건(KT, 롯데카드, 쿠팡)에서 기업이 낸 **대응 발표 하나하나**를 SCCT 전략으로 코딩하고, 발표 전후 **실제 온라인 여론**(부정 비율, 분노와 공포, 쟁점, 언급량)이 어떻게 달라졌는지 연결한다.
@@ -11,6 +13,7 @@
 
 | 문서 | 내용 |
 |---|---|
+| [docs/00_START_HERE.md](docs/00_START_HERE.md) | **연구 단계 시작 안내. 사람과 AI 모두 먼저 읽기** (데이터 받기, 정의, 주의점, 각자 연구하는 법) |
 | [docs/01_research_design.md](docs/01_research_design.md) | 연구 목표, 연구 질문, 가설, 분석 방법 |
 | [docs/02_crawling_spec.md](docs/02_crawling_spec.md) | **크롤링 원칙과 명세** (범위, 검색어, 수집량, 저장 형식, 윤리) |
 | [docs/03_datasets.md](docs/03_datasets.md) | 최종 데이터셋 10개 파일의 구성과 칼럼 |
@@ -22,6 +25,8 @@
 | [docs/11_labeling_guide.md](docs/11_labeling_guide.md) | **라벨링 규칙** (정답 표본 600건, 세 사람 분담) |
 | [docs/12_llm_labels.md](docs/12_llm_labels.md) | **LLM 전체 라벨링 결과** (167,050건, 부정 비율 두 기준) |
 | [docs/13_criteria_references.md](docs/13_criteria_references.md) | **분석 기준과 근거 문헌** (기준마다 논문, 확인 수준, 근거 없는 기준 처리) |
+| [docs/14_research_lineages.md](docs/14_research_lineages.md) | **연구 계보별 전처리 차이** (SCCT, 관심 주기, 감정, 토픽, 플랫폼, 전이) |
+| [docs/research/](docs/research/) | 각자 연구 노트 (TEMPLATE.md 형식) |
 | [config/study.json](config/study.json) | 기업, D0, 기간, 검색어, 수집량. **모든 코드가 이 파일만 읽는다** |
 
 ## 역할
