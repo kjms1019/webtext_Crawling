@@ -3,25 +3,25 @@
   "companies": {
     "KT": {
       "name_ko": "KT",
-      "d0": "2025-09-09",
-      "d0_status": "candidate",
-      "d0_note": "후보. 9/9 무단 소액결제 보도 확산, 9/11 대표 기자간담회 사과. 상운(R1)이 공식 공지로 확정",
+      "d0": "2025-09-06",
+      "d0_status": "confirmed",
+      "d0_note": "확정(R1). 9/6 KT 홈페이지 공식 입장(무단 소액결제 대응: 상품권 결제 한도 100만→10만원 축소, 이상 결제 실시간 모니터링, 피해 의심 고객 개별 연락)이 회사의 첫 공개. 9/1 경찰 통보, 9/5 차단, 9/8 KISA 신고, 9/11 대표 기자회견과 IMSI 유출 공개. 공지 원문 URL 미확보, 근거 기사: https://www.tokenpost.kr/news/society/283406 , https://www.khan.co.kr/article/202509101823001 . 유출(IMSI) 공개 기준이면 9/11",
       "extra_query": "소액결제",
       "exclude": ["KT위즈", "kt wiz", "KT&G", "케이티앤지"]
     },
     "LOTTECARD": {
       "name_ko": "롯데카드",
       "d0": "2025-09-01",
-      "d0_status": "candidate",
-      "d0_note": "후보. 9/1 당국 보고와 고객 안내, 9/4 대표 사과, 9/18 297만 명 유출 발표. 상운(R1)이 확정",
+      "d0_status": "confirmed",
+      "d0_note": "확정(R1). 9/1 롯데카드 홈페이지 팝업 공지('온라인 결제 시스템에서 외부 해커의 침투 흔적이 발견돼 조사 중', '현재까지 개인정보 유출 사실은 확인되지 않았다')와 같은 날 금감원 신고. 9/4 대표 사과문, 9/18 297만 명 유출 발표. 공지 원문 URL 미확보, 근거 기사: https://m.newspim.com/news/view/20250901001117 , https://www.boannews.com/news/articleView.html?idxno=139022",
       "extra_query": "카드 재발급",
       "exclude": ["롯데자이언츠", "롯데 자이언츠"]
     },
     "COUPANG": {
       "name_ko": "쿠팡",
       "d0": "2025-11-20",
-      "d0_status": "candidate",
-      "d0_note": "후보. 11/18~20 약 4,500계정 노출 신고, 11/29 3,370만 계정으로 확대 발표. 상운(R1)이 확정",
+      "d0_status": "confirmed",
+      "d0_note": "확정(R1). 11/20 쿠팡이 해당 고객 개별 공지와 언론 입장으로 첫 공개('18일 고객 개인정보가 비인가 조회된 것으로 확인', 약 4,500계정). 11/16 고객 제보, 11/19 KISA 신고, 11/29 3,370만 계정으로 확대 발표. 공지 원문 URL 미확보, 근거 기사: https://www.boannews.com/news/articleView.html?idxno=140473 , 정부 조사결과 https://www.korea.kr/briefing/policyBriefingView.do?newsId=156744092",
       "extra_query": "탈퇴",
       "exclude": ["쿠팡플레이 중계", "쿠팡플레이 스포츠"]
     }
