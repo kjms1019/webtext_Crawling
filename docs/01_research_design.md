@@ -112,10 +112,12 @@ Coombs(2007)의 구조인 위기 책임, 대응 전략, 이해관계자 반응�
 - Chatterjee, S., Gao, X., Sarkar, S., & Uzmanoglu, C. (2019). Reacting to the scope of a data breach. Journal of Business Research, 101, 183-193.
 - Park & Choi (2023). Comparing public responses to apologies. Quality & Quantity, 57(4), 3603-3620.
 - Hayes, A. F., & Krippendorff, K. (2007). Answering the call for a standard reliability measure for coding data. Communication Methods and Measures, 1(1), 77-89.
-- 박정연, 서혜선 (2025). SNS 텍스트 데이터 기반 SKT 해킹 사건 관련 여론 동향 분석. Journal of The Korean Data Analysis Society, 27(5).
-- 한민수, 민진영 (2024). 개인정보 유출 사건에 대한 대중의 반응 연구. 경영정보학연구, 26(3), 239-257.
-- 서승우, 고영준, 이홍주 (2024). 온라인 정보 보호: 소셜 미디어 내 정보 유출 반응 분석. 지식경영연구, 25(1).
-- 김보라, 김우희, 정윤혁 (2017). 버즈 지속기간 관련 연구 (서지 확인 필요).
+- 박정연, 서혜선 (2025). SNS 텍스트 데이터 기반 SKT 해킹 사건 관련 여론 동향 분석. Journal of The Korean Data Analysis Society, 27(5), 1567-1576.
+- 한민수, 민진영 (2024). 개인정보 유출 사건에 대한 대중의 반응 연구: 주가와 댓글을 통한 탐색적 분석. 경영정보학연구, 26(3), 241-259. doi:10.14329/isr.2024.26.3.241
+- 서승우, 고영준, 이홍주 (2024). 온라인 정보 보호: 소셜 미디어 내 정보 유출 반응 분석. 지식경영연구, 25(1), 1-19. doi:10.15813/kmr.2024.25.1.001
+- 김보라, 김우희, 정윤혁 (2017). 기업의 위기대응전략에 대한 소셜 미디어 이용자의 반응 연구. 한국빅데이터학회지, 2(1), 27-. (끝 쪽 확인 필요)
 - 민지선, 최성락 (2015). 위기 유형별 위기 대응 커뮤니케이션 전략 실태 연구. 한국콘텐츠학회논문지, 15(12).
 
-확인 필요: Kashmiri et al.(2017) 저자명, Sabherwal et al.(ISR) 저자, 김보라 외(2017) 서지, 이은곤(2025) 존재 여부.
+확인 필요: Kashmiri et al.(2017) 저자명, Sabherwal et al.(ISR) 저자, 이은곤(2025) 존재 여부. 박정연, 서혜선(2025), 한민수, 민진영(2024), 서승우 외(2024), 김보라 외(2017)는 2026-12-07에 서지를 확인했다.
+
+전처리, 라벨링, 집계 기준별 근거 문헌은 [13_criteria_references.md](13_criteria_references.md).

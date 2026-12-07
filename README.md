@@ -21,6 +21,7 @@
 | [docs/10_data_summary.md](docs/10_data_summary.md) | **수합 현황과 기초통계** (스크립트가 만든다) |
 | [docs/11_labeling_guide.md](docs/11_labeling_guide.md) | **라벨링 규칙** (정답 표본 600건, 세 사람 분담) |
 | [docs/12_llm_labels.md](docs/12_llm_labels.md) | **LLM 전체 라벨링 결과** (167,050건, 부정 비율 두 기준) |
+| [docs/13_criteria_references.md](docs/13_criteria_references.md) | **분석 기준과 근거 문헌** (기준마다 논문, 확인 수준, 근거 없는 기준 처리) |
 | [config/study.json](config/study.json) | 기업, D0, 기간, 검색어, 수집량. **모든 코드가 이 파일만 읽는다** |
 
 ## 역할
