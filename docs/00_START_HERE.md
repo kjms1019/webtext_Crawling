@@ -19,6 +19,7 @@
 | 기본 집계 | analysis/daily.csv, event_windows.csv, company_summary.csv | 03, 12 |
 | 기준과 근거 | 전처리, 라벨링, 집계 기준마다 근거 문헌 | 13 |
 | 연구 계보 | 계보별로 바뀌는 전처리 | 14 |
+| 가설 1차 검정 | 01 문서의 H1 ~ H5, 기업 비교 명제, RQ1 ~ RQ3 전부를 한 번 돌린 결과 (scripts/test_hypotheses.py) | 15 |
 
 ## 2. 데이터 받기
 

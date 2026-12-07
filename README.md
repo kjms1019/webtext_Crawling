@@ -26,6 +26,7 @@
 | [docs/12_llm_labels.md](docs/12_llm_labels.md) | **LLM 전체 라벨링 결과** (167,050건, 부정 비율 두 기준) |
 | [docs/13_criteria_references.md](docs/13_criteria_references.md) | **분석 기준과 근거 문헌** (기준마다 논문, 확인 수준, 근거 없는 기준 처리) |
 | [docs/14_research_lineages.md](docs/14_research_lineages.md) | **연구 계보별 전처리 차이** (SCCT, 관심 주기, 감정, 토픽, 플랫폼, 전이) |
+| [docs/15_hypothesis_results.md](docs/15_hypothesis_results.md) | **가설 1차 검정 결과** (H1 ~ H5, RQ1 ~ RQ3 전부, 기업별 타임라인 그림) |
 | [docs/research/](docs/research/) | 각자 연구 노트 (TEMPLATE.md 형식) |
 | [config/study.json](config/study.json) | 기업, D0, 기간, 검색어, 수집량. **모든 코드가 이 파일만 읽는다** |
 
