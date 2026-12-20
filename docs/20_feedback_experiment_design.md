@@ -3,7 +3,7 @@
 2026-12-16 설계, 2026-12-20 결과 반영. 12/14 발표 질의에서 받은 지적을 반영한다. 보고서용 원고(가은 전달용)는 [21](21_feedback_report_section.md).
 
 - 코드: [kaggle/bert_compare.ipynb](../kaggle/bert_compare.ipynb)(Kaggle GPU, 실험 1, 2), [research/junmo/score_bert.py](../research/junmo/score_bert.py)(Kaggle 결과 정리, 라벨 파일 생성), [research/junmo/ratio_tests.py](../research/junmo/ratio_tests.py)(G-test), [research/sangun/stat_tests.py](../research/sangun/stat_tests.py)(상운, 가설별 주 검정)
-- 결과 CSV: 데이터 폴더 `analysis/junmo/`, `analysis/stat_tests/{base,bert,kote}/` (준모 결과는 드라이브 업로드 예정)
+- 결과 CSV: 드라이브 `analysis/junmo/`(라벨 파일은 .csv.gz, Kaggle 출력은 `kaggle_out/`, full_kote.csv는 용량 때문에 제외), `analysis/stat_tests/{base,bert,kote}/`
 - 상운 결과 문서: [기준(Qwen)](research/sangun_stat_tests_base.md), [BERT](research/sangun_stat_tests_bert.md), [KOTE](research/sangun_stat_tests_kote.md), 판정 비교 [Qwen 대 BERT](research/sangun_stat_tests_compare_base_vs_bert.md), [Qwen 대 KOTE](research/sangun_stat_tests_compare_base_vs_kote.md)
 
 **가설 번호.** 이 문서와 보고서는 교수님이 본 **발표 슬라이드 번호**를 쓴다. 상운 문서와 [01](01_research_design.md)은 설계 번호를 쓴다.

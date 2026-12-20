@@ -3,7 +3,7 @@
 작성: 준모, 상운 (2026-12-20). 최종 보고서는 가은이 쓴다. 이 문서는 그중 **교수님 피드백을 보완한 부분**을 보고서에 바로 옮길 수 있게 정리한 원고다. 본문은 보고서 문체로 썼고, 들어갈 위치와 앞뒤 연결은 ▶ 표시로 적었다.
 
 - 근거 문서: [20](20_feedback_experiment_design.md)(준모, 라벨링 방법 비교와 G-test), [상운 통계 검정 계획과 결과](research/sangun_stat_tests_plan.md)
-- 결과 CSV: 데이터 폴더 `analysis/junmo/`(method_compare, full_agreement, gtest_*), `analysis/stat_tests/{base,bert,kote}/`(상운 주 검정). 상운 base는 드라이브에 있고, 준모 결과(junmo, bert, kote)는 아직 준모 컴퓨터에만 있다(드라이브 업로드 예정)
+- 결과 CSV(드라이브 `analysis/`): `junmo/`(method_compare, full_agreement, gtest_*, h1_*, 라벨 파일 labels_{bert,kote}.csv.gz, Kaggle 출력 `kaggle_out/`), `stat_tests/{base,bert,kote}/`(상운 주 검정). Kaggle 출력 중 full_kote.csv(59MB)는 너무 커서 준모 컴퓨터에만 있다
 
 ## 0. 먼저 알아 둘 것
 
@@ -201,6 +201,8 @@ KOTE는 dev에서 고른 기준값(0.84)을 쓴 결과다. 기준 0.5에서는 �
 | Qwen | 53.1% | – | – |
 | KcELECTRA | 52.3% | 0.70 | 0.40 |
 | KOTE | 69.3% | 0.64 | 0.27 |
+
+검정에서는 사고 관련 여부를 Qwen 라벨로 고정하므로, 검정에 들어간 전체 neg_share는 Qwen 0.531, KcELECTRA 0.427, KOTE 0.485다.
 
 > 세 라벨 모두에서 가설 판정이 같았다. 특히 H1은 라벨과 무관하게 세 기업 모두 D < 0이었다(모두 p < 0.001). 다만 회사나 플랫폼별 부정 비율 수준은 방법에 따라 달랐다(블로그 32.6% 대 15.5%, KT 45.8% 대 58.6%). 쿠팡의 장기 부정 비율 변화도 Qwen에서는 6% 감소(유의하지 않음), KcELECTRA에서는 34% 증가, KOTE에서는 12% 감소로 갈렸다. 그래서 본 연구는 회사 사이의 부정 비율 순위가 아니라, 회사 안에서 일어난 변화와 두 지표의 차이를 해석한다.
 
