@@ -238,12 +238,14 @@ KOTE는 dev에서 고른 기준값(0.84)을 쓴 결과다. 기준 0.5에서는 �
 
 ## 7. 그림과 표 자료
 
-| 원고 위치 | 자료 | 파일 |
-|---|---|---|
-| 2절 방법 비교 | macro-F1과 95% CI 막대 | `analysis/junmo/method_compare.csv` |
-| 3절 G-test | 묶음별 G-test와 발표 없는 날 | `analysis/junmo/gtest_bundles_qwen.csv`, `gtest_ordinary_days_qwen.csv` |
-| 4절 판정 | 주 검정 표 | `analysis/stat_tests/base/tests.csv` |
-| 4.2절 H1 | 초기 대 나중 수준, D | `analysis/stat_tests/base/h5.csv` |
-| 5절 강건성 | 세 라벨 판정 비교, 일치도 | `docs/research/sangun_stat_tests_compare_base_vs_{bert,kote}.md`, `analysis/junmo/full_agreement.csv` |
+그림은 깃 `docs/figures/feedback/`에 한국어로 만들어 두었다(설명은 같은 폴더 README). 다시 만들 때는 `python research/junmo/make_feedback_figures.py`.
 
-그림이 필요하면 준모에게 말하면 만든다.
+| 원고 위치 | 발표 위치 | 그림 | 원자료 (드라이브) |
+|---|---|---|---|
+| 2절 방법 비교 | 12-1 (새 장) | `f01_method_compare.png` | `analysis/junmo/method_compare.csv` |
+| 3절 G-test | 14 | `f02_gtest_vs_ordinary_days.png` | `analysis/junmo/gtest_summary_{qwen,bert,kote}.csv` |
+| 3절, 4.3·4.4절 위약 순열 검정 | 14 또는 16 | `f03_placebo_permutation.png` | `analysis/stat_tests/base/bundles.csv`, `placebo_days7.csv` |
+| 4.1절 판정 | 16 (대체) | `f04_verdict_table.png` | `analysis/stat_tests/base/tests.csv` |
+| 4.2절 H1 | 17 | `f05_h1_volume_vs_negativity.png` | `analysis/stat_tests/base/h5.csv` |
+| 5절 강건성 | 새 장 | `f06_robustness_verdicts.png`, `f07_h1_by_label.png` | `analysis/stat_tests/{base,bert,kote}/` |
+| 5·6절 수준 차이 | 24 또는 부록 | `f08_levels_by_label.png` | `analysis/junmo/full_agreement.csv` |
